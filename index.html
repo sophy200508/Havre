@@ -12,7 +12,8 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>window.HAVRE_IA_URL = "";</script>
-<script>/* Havre hors de claude.ai : remplace window.claude.use() par le relais IA + des équivalents locaux. */
+<script>/* Havre hors de claude.ai : remplace window.claude.use() par Claude en direct (clé de la personne)
+   ou par un relais IA si HAVRE_IA_URL est renseigné, + des équivalents locaux. */
 (function () {
   if (window.claude) return;
   var URL_IA = (window.HAVRE_IA_URL || "").replace(/\/$/, "");
@@ -76,9 +77,116 @@
     }
   };
 
+  /* ---------- mode direct : la clé Claude de la personne, gardée sur cet appareil ---------- */
+  var CLE = "havre-cle-claude";
+  function getKey() { try { return localStorage.getItem(CLE) || ""; } catch (e) { return ""; } }
+  function setKey(k) { try { if (k) localStorage.setItem(CLE, k); else localStorage.removeItem(CLE); } catch (e) {} }
+
+  var libPromise = null;
+  function loadLib() {
+    if (window.HavreIA) return Promise.resolve(window.HavreIA);
+    if (!libPromise) libPromise = new Promise(function (ok, ko) {
+      var s = document.createElement("script");
+      s.src = "ia.js"; s.async = true;
+      s.onload = function () { window.HavreIA ? ok(window.HavreIA) : ko(err("network")); };
+      s.onerror = function () { libPromise = null; ko(err("network")); };
+      document.head.appendChild(s);
+    });
+    return libPromise;
+  }
+
+  var dlg = null;
+  function keyDialog(message) {
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.className = "help"; dlg.id = "cle-ia"; dlg.setAttribute("aria-labelledby", "cle-ia-title");
+      dlg.innerHTML =
+        '<form class="help-inner" method="dialog">' +
+        '<div class="help-head"><h2 id="cle-ia-title">Ta clé Claude</h2>' +
+        '<button type="button" class="btn" data-k="cancel">Fermer</button></div>' +
+        '<p>Pour parler avec Havre dans cette version, il faut une clé API Claude. Elle reste dans ce navigateur, sur cet appareil, et sert seulement à envoyer tes messages à Claude.</p>' +
+        '<p class="rem-note">Tu en crées une sur la console Claude (platform.claude.com), rubrique « API keys ». L\'usage est facturé sur ton compte Anthropic. Ne la saisis que sur ton propre appareil.</p>' +
+        '<p class="rem-note" data-k="msg" role="alert" hidden></p>' +
+        '<div class="field"><label class="label" for="cle-ia-input">Clé API (commence par sk-ant-)</label>' +
+        '<input class="rem-input" type="password" id="cle-ia-input" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></div>' +
+        '<div class="rem-links">' +
+        '<button type="submit" class="btn solid" data-k="save">Enregistrer</button>' +
+        '<button type="button" class="btn" data-k="forget">Oublier ma clé</button>' +
+        '</div></form>';
+      document.body.appendChild(dlg);
+    }
+    var input = dlg.querySelector("#cle-ia-input"), msg = dlg.querySelector('[data-k="msg"]');
+    var forget = dlg.querySelector('[data-k="forget"]');
+    input.value = "";
+    msg.textContent = message || ""; msg.hidden = !message;
+    forget.hidden = !getKey();
+    return new Promise(function (ok) {
+      var done = false;
+      function end(v) { if (done) return; done = true; cleanup(); if (dlg.open) dlg.close(); ok(v); }
+      function onSubmit(ev) {
+        ev.preventDefault();
+        var k = input.value.trim();
+        if (!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k)) { msg.textContent = "Cette clé ne ressemble pas à une clé Claude : elle commence par sk-ant-."; msg.hidden = false; input.focus(); return; }
+        setKey(k); end(k);
+      }
+      function onClick(ev) {
+        var k = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-k");
+        if (k === "cancel") end("");
+        else if (k === "forget") { setKey(""); end(""); }
+      }
+      function onCancel(ev) { ev.preventDefault(); end(""); }
+      function cleanup() { dlg.removeEventListener("submit", onSubmit); dlg.removeEventListener("click", onClick); dlg.removeEventListener("cancel", onCancel); }
+      dlg.addEventListener("submit", onSubmit); dlg.addEventListener("click", onClick); dlg.addEventListener("cancel", onCancel);
+      dlg.showModal(); input.focus();
+    });
+  }
+
+  var MESSAGES = {
+    bad_key: "Claude n'accepte pas cette clé. Vérifie-la sur la console Claude, puis saisis-la de nouveau.",
+    no_credit: "Le compte lié à cette clé n'a plus de crédit. Ajoute du crédit sur la console Claude, ou saisis une autre clé."
+  };
+
+  async function directSample(messages, opts) {
+    opts = opts || {};
+    if (!navigator.onLine) throw err("network");
+    var key = getKey(), note = "";
+    for (var tries = 0; tries < 3; tries++) {
+      if (!key) key = await keyDialog(note);
+      if (!key) throw err("no_key");
+      var lib = await loadLib();
+      try {
+        return await lib.sample(key, messages, opts);
+      } catch (e) {
+        if (e && (e.code === "bad_key" || e.code === "no_credit") && !(e.text && e.text.trim())) {
+          note = MESSAGES[e.code];
+          if (e.code === "bad_key") setKey("");
+          key = "";
+          continue;
+        }
+        throw e;
+      }
+    }
+    throw err("no_key");
+  }
+
+  function addKeyLink() {
+    var fine = document.querySelector("#dock .fine");
+    if (!fine || document.getElementById("cle-ia-link")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "cle-ia-link"; b.textContent = "Ma clé Claude";
+    b.style.cssText = "background:none;border:0;padding:4px;margin-left:6px;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer";
+    b.addEventListener("click", function () { keyDialog(""); });
+    fine.appendChild(document.createTextNode(" "));
+    fine.appendChild(b);
+  }
+  if (!URL_IA) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addKeyLink);
+    else addKeyLink();
+  }
+
   window.claude = {
     use: function (name) {
-      if (name === "sample" && URL_IA) return Promise.resolve(sample);
+      if (name === "sample") return Promise.resolve(URL_IA ? sample : directSample);
       if (name === "downloads") return Promise.resolve(downloads);
       return Promise.reject(err("not_declared"));   // db / user → les données restent sur l'appareil
     }
@@ -4585,6 +4693,8 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
           : "Trop de messages à la suite. Attends un instant, puis réessaie.";
       case "session_expired":
         return "Ta session a expiré. Reconnecte-toi à Claude, puis réessaie.";
+      case "no_key":
+        return "Pour parler avec Havre ici, ajoute ta clé Claude avec le lien « Ma clé Claude » en bas, puis réessaie.";
       case "refused":
         return "Havre ne peut pas répondre à ce message tel quel. Essaie de le formuler autrement.";
       case "prompt_too_large":
