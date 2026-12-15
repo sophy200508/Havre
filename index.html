@@ -1,3 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EDF2F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1A18" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Havre">
+<meta name="description" content="Havre — un espace calme pour souffler, noter son humeur et parler.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>window.HAVRE_IA_URL = "";</script>
+<script>/* Havre hors de claude.ai : remplace window.claude.use() par le relais IA + des équivalents locaux. */
+(function () {
+  if (window.claude) return;
+  var URL_IA = (window.HAVRE_IA_URL || "").replace(/\/$/, "");
+
+  function err(code, text) { var e = new Error(code); e.code = code; if (text) e.text = text; return e; }
+  function asText(c) {
+    if (typeof c === "string") return c;
+    if (Array.isArray(c)) return c.map(function (b) { return b && typeof b.text === "string" ? b.text : ""; }).join("\n");
+    return "";
+  }
+
+  async function sample(messages, opts) {
+    opts = opts || {};
+    if (!navigator.onLine) throw err("network");
+    var body = JSON.stringify({ messages: (messages || []).map(function (m) { return { role: m.role, content: asText(m.content) }; }) });
+    var res;
+    try {
+      res = await fetch(URL_IA, { method: "POST", headers: { "Content-Type": "application/json" }, body: body, signal: opts.signal });
+    } catch (e) {
+      if (opts.signal && opts.signal.aborted) throw err("cancelled");
+      throw err("network");
+    }
+    if (!res.ok) {
+      var code = res.status === 413 ? "prompt_too_large" : res.status === 429 ? "rate_limited" : "unavailable";
+      try { var j = await res.json(); if (j && j.error) code = j.error; } catch (e) {}
+      throw err(code);
+    }
+    var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", text = "", stop = null;
+    try {
+      for (;;) {
+        var r = await reader.read();
+        if (r.done) break;
+        buf += dec.decode(r.value, { stream: true });
+        var parts = buf.split("\n\n"); buf = parts.pop();
+        for (var i = 0; i < parts.length; i++) {
+          var line = parts[i].trim();
+          if (line.indexOf("data:") !== 0) continue;
+          var ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+          if (ev.t) { text += ev.t; if (opts.onText) try { opts.onText({ text: text }); } catch (e) {} }
+          else if (ev.error) throw err(ev.error, text);
+          else if (ev.done) stop = ev.stop;
+        }
+      }
+    } catch (e) {
+      if (opts.signal && opts.signal.aborted) throw err("cancelled", text);
+      if (e && e.code) throw e;
+      throw err("network", text);
+    }
+    if (stop === "refusal") throw err("refused", text);
+    if (!stop) throw err("network", text);
+    return { text: text, truncated: stop === "max_tokens" };
+  }
+
+  var downloads = {
+    save: async function (f) {
+      var blob = f.data instanceof Blob ? f.data : new Blob([f.data], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = f.filename || "havre.txt";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }
+  };
+
+  window.claude = {
+    use: function (name) {
+      if (name === "sample" && URL_IA) return Promise.resolve(sample);
+      if (name === "downloads") return Promise.resolve(downloads);
+      return Promise.reject(err("not_declared"));   // db / user → les données restent sur l'appareil
+    }
+  };
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js"));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Havre Bien-être</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
@@ -4532,7 +4620,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
     if (!sample) {
       msg.el.remove();
       finish();
-      lockOut("L'IA de Havre n'est pas disponible dans cette vue. Ouvre la page dans Claude en étant connecté pour discuter. Les numéros d'aide urgente restent accessibles.");
+      lockOut("L'IA de Havre n'est pas disponible dans cette vue. Vérifie ta connexion internet, puis réessaie. Les numéros d'aide urgente restent accessibles.");
       return;
     }
 
@@ -25749,3 +25837,5 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
   if (lastView === "mood" || lastView === "ex" || lastView === "journal" || lastView === "plan" || lastView === "goals" || lastView === "res") setView(lastView);
 })();
 </script>
+
+</html>
