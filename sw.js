@@ -1,5 +1,5 @@
 /* Havre — service worker : l'app marche hors ligne, l'IA reste en ligne. */
-const VERSION = "havre-29a3d5c25c";
+const VERSION = "havre-01cb75b357";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
