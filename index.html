@@ -196,7 +196,7 @@
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js"));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Havre Bien-être</title>
-<meta name="claude:search" content="Havre est une application de bien-être en français : un compagnon IA pour parler, un suivi de l'humeur et du sommeil, un journal et 39 exercices guidés inspirés des TCC (respiration, pensées, émotions, deuil, liens, gratitude). On y écrit, on garde ses notes et on les exporte. Interface sombre et douce, pensée pour le téléphone. Une aide urgente reste toujours accessible.">
+<meta name="claude:search" content="Havre est une application de bien-être en français : un compagnon IA pour parler, un suivi de l'humeur et du sommeil, un journal et 40 exercices guidés inspirés des TCC (respiration, pensées, émotions, deuil, liens, gratitude). On y écrit, on garde ses notes et on les exporte. Interface sombre et douce, pensée pour le téléphone. Une aide urgente reste toujours accessible.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
 <style>
 /* Layout: one-screen app. Slim top bar, one centred conversation column that scrolls,
@@ -1287,6 +1287,18 @@ html.hv-bed .pace { min-height: 56vh; justify-content: center; }
 #lm-status:empty { display: none; }
 #lm-status { display: block; margin: 4px 0 0; }
 .lm-after { margin: 8px 0 0; font-size: 0.9rem; font-weight: 600; }
+.ab .care .btn.alert { background: var(--alert); color: var(--alert-ink); }
+.ab .field > .pe-hint { margin-top: -4px; }
+.ab textarea, .ab .rem-input { max-width: 560px; }
+.ab .ab-own { margin-top: 8px; }
+.ab-note { border-left: 3px solid var(--line); padding: 4px 0 4px 10px; max-width: 560px; }
+.ab-long { white-space: pre-line; overflow-wrap: anywhere; }
+.ab-map { max-width: 560px; margin: 0 0 14px; }
+.ab-map p { margin: 0 0 6px; overflow-wrap: anywhere; }
+#ab-status:empty { display: none; }
+#ab-status { display: block; margin: 4px 0 0; }
+.ab-after { margin: 8px 0 0; font-size: 0.9rem; font-weight: 600; }
+.ab-note { margin: 8px 0 0; }
 .lu .care .btn.alert { background: var(--alert); color: var(--alert-ink); }
 .lu .field > .pe-hint { margin-top: -4px; }
 .lu #lu-name, .lu #lu-see, .lu #lu-hear, .lu #lu-smell, .lu #lu-touch, .lu #lu-feel { max-width: 560px; }
@@ -4480,6 +4492,105 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
           <p class="ex-note">Tu as le droit de changer d'avis, de prendre ton temps et de dire non. Si quelqu'un te met en danger, ouvre «&nbsp;Aide urgente&nbsp;».</p>
         </section>
 
+        <section class="sn ws ab" id="ab" aria-labelledby="ab-title">
+          <div class="sn-head">
+            <h2 id="ab-title" tabindex="-1">Assez bien</h2>
+            <p class="ex-note">Refaire dix fois, ne pas arriver à t'arrêter, ou ne pas commencer par peur de mal faire&nbsp;: l'exigence peut coûter plus qu'elle ne rapporte. Ici, tu choisis d'avance ce qui suffit et quand tu t'arrêtes, puis tu regardes ce qui se passe vraiment.</p>
+          </div>
+          <details class="rp-log">
+            <summary>Comment ça marche, et ce que ce n'est pas</summary>
+            <ol>
+              <li><strong>Choisis une seule tâche</strong>, plutôt petite pour commencer, et la règle que tu t'imposes.</li>
+              <li><strong>Regarde les deux côtés</strong>&nbsp;: ce que cette exigence t'apporte, et ce qu'elle te coûte.</li>
+              <li><strong>Décide de ta version «&nbsp;assez bien&nbsp;»</strong>, avec un point d'arrêt clair.</li>
+              <li><strong>Note ce que tu crains</strong> si tu t'arrêtes là.</li>
+              <li><strong>Après, reviens comparer</strong> ta crainte avec ce qui s'est vraiment passé.</li>
+            </ol>
+            <p>Il ne s'agit pas de bâcler ni de renoncer à ce qui compte pour toi&nbsp;: tu peux garder ton exigence là où elle te sert. Un malaise au moment de t'arrêter est fréquent, et il ne prouve pas que c'est mal fait. Cet exercice ne convient pas aux tâches où une erreur peut blesser quelqu'un, comme donner un médicament, conduire ou suivre une consigne de sécurité au travail&nbsp;: là, garde toutes les vérifications prévues.</p>
+          </details>
+          <div class="cd-flow" id="ab-s1">
+            <h3 class="mt-step">1 · Mon exigence</h3>
+            <div class="field" id="ab-what-f">
+              <label class="label" for="ab-what">La tâche</label>
+              <textarea id="ab-what" rows="2" maxlength="300" placeholder="Par exemple : écrire un mail à mon équipe"></textarea>
+            </div>
+            <div class="field" id="ab-kind-f">
+              <span class="label" id="ab-kind-l">Elle concerne <span class="opt">(si tu veux)</span></span>
+              <div class="chips" id="ab-kind" role="group" aria-labelledby="ab-kind-l"></div>
+            </div>
+            <div class="field" id="ab-rule-f">
+              <label class="label" for="ab-rule">La règle que je m'impose <span class="opt">(si tu veux)</span></label>
+              <textarea id="ab-rule" rows="2" maxlength="300" placeholder="Par exemple : ça doit être impeccable"></textarea>
+            </div>
+            <div class="field" id="ab-chk-f">
+              <span class="label" id="ab-chk-l">Coche ce qui est vrai <span class="opt">(s'il y a lieu)</span></span>
+              <div class="chips" id="ab-chk" role="group" aria-labelledby="ab-chk-l"></div>
+              <div id="ab-notes" role="status"></div>
+            </div>
+          </div>
+          <div class="care" id="ab-care" hidden>
+            <p id="ab-care-text"></p>
+            <div class="care-actions">
+              <button type="button" class="btn alert" id="ab-help">Aide urgente</button>
+              <button type="button" class="btn" id="ab-talk">En parler avec Havre</button>
+            </div>
+          </div>
+          <div class="cd-flow" id="ab-s2">
+            <h3 class="mt-step">2 · Ce qu'elle m'apporte, ce qu'elle me coûte</h3>
+            <div class="field">
+              <span class="label" id="ab-gain-l">Elle m'apporte <span class="opt">(si tu veux)</span></span>
+              <div class="chips" id="ab-gain" role="group" aria-labelledby="ab-gain-l"></div>
+            </div>
+            <div class="field">
+              <span class="label" id="ab-cost-l">Elle me coûte <span class="opt">(si tu veux)</span></span>
+              <div class="chips" id="ab-cost" role="group" aria-labelledby="ab-cost-l"></div>
+            </div>
+          </div>
+          <div class="cd-flow" id="ab-s3">
+            <h3 class="mt-step">3 · Ma version «&nbsp;assez bien&nbsp;»</h3>
+            <div class="field" id="ab-need-f">
+              <label class="label" for="ab-need">Ce qui est vraiment nécessaire <span class="opt">(si tu veux)</span></label>
+              <textarea id="ab-need" rows="2" maxlength="300" placeholder="Par exemple : la date, le lieu et ce que je demande"></textarea>
+            </div>
+            <div class="field" id="ab-let-f">
+              <label class="label" for="ab-let">Ce que je peux laisser imparfait <span class="opt">(si tu veux)</span></label>
+              <textarea id="ab-let" rows="2" maxlength="300" placeholder="Par exemple : le style, une tournure un peu lourde"></textarea>
+            </div>
+            <div class="field" id="ab-stop-f">
+              <label class="label" for="ab-stop">Je m'arrête</label>
+              <p class="ws-when pe-hint" id="ab-stop-hint">Un point d'arrêt que tu peux constater&nbsp;: une durée, une heure, un nombre de relectures. «&nbsp;Quand ce sera bien&nbsp;» repousse souvent la fin.</p>
+              <div class="chips" id="ab-stops" role="group" aria-label="Idées de points d'arrêt"></div>
+              <input class="rem-input ab-own" id="ab-stop" type="text" maxlength="160" autocomplete="off" aria-describedby="ab-stop-hint" placeholder="Choisis une idée ou écris la tienne">
+            </div>
+          </div>
+          <div class="cd-flow" id="ab-s4">
+            <h3 class="mt-step">4 · Ma prévision</h3>
+            <div class="field" id="ab-fear-f">
+              <label class="label" for="ab-fear">Ce que je crains si je m'arrête là <span class="opt">(si tu veux)</span></label>
+              <textarea id="ab-fear" rows="2" maxlength="300" placeholder="Par exemple : on va me répondre que ce n'est pas clair"></textarea>
+            </div>
+            <div class="field" id="ab-before-f">
+              <span class="label" id="ab-before-l">Mon malaise à l'idée de m'arrêter là, de 0 à 10 <span class="opt">(si tu veux)</span></span>
+              <div class="chips sv-scale" id="ab-before" role="group" aria-labelledby="ab-before-l"></div>
+              <div class="sv-scale-ends" aria-hidden="true"><span>0 · aucun</span><span>10 · très fort</span></div>
+            </div>
+          </div>
+          <div class="mood-actions">
+            <button type="button" class="btn solid" id="ab-save" disabled>Garder cette fiche</button>
+            <button type="button" class="btn" id="ab-clear" disabled>Tout effacer</button>
+          </div>
+          <p class="ws-when pe-hint" id="ab-todo" hidden></p>
+          <span class="mood-status" id="ab-status" role="status"></span>
+          <h3 class="mt-step" id="ab-past-h" tabindex="-1" hidden>Mes «&nbsp;assez bien&nbsp;»</h3>
+          <p class="mood-summary pe-sum" id="ab-sum" hidden></p>
+          <div class="ab-map" id="ab-map" hidden></div>
+          <div class="jr-list dp-list" id="ab-list" hidden></div>
+          <div class="mood-actions">
+            <button type="button" class="btn" id="ab-more" hidden></button>
+          </div>
+          <p class="mood-where" id="ab-where"></p>
+          <p class="ex-note">Si l'exigence prend toute la place, abîme ton sommeil ou te fait souffrir, tu peux en parler à un·e professionnel·le&nbsp;: tu n'as pas besoin d'attendre que ce soit grave.</p>
+        </section>
         <section class="sn ms" id="ms" aria-labelledby="ms-title">
           <div class="sn-head">
             <h2 id="ms-title">Mes signaux d'alerte</h2>
@@ -4994,7 +5105,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
       <p class="rem-note" id="data-status" role="status"></p>
     </div>
 
-    <p class="rem-note" id="data-version">Havre · version 60 (22 décembre 2026)</p>
+    <p class="rem-note" id="data-version">Havre · version 61 (22 décembre 2026)</p>
   </div>
 </dialog>
 
@@ -5032,7 +5143,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
     "- Réponds dans la langue de la personne (français par défaut). Tutoie, sauf si elle te vouvoie.",
     "- Sois bref : en général 3 à 8 phrases, en paragraphes courts. Une liste à puces (lignes commençant par « - ») seulement pour des étapes ou des options. Pas de titres, pas de tableaux, pas d'émojis.",
     "- Écris comme une personne posée et attentive, pas comme une brochure.",
-    "- L'application a aussi un onglet « Exercices » (cohérence cardiaque, respiration carrée, respiration 4-7-8, ancrage 5-4-3-2-1, relaxation musculaire, un « Scan corporel » guidé de 5, 10 ou 15 minutes pour parcourir le corps des pieds à la tête en observant simplement ce qu'on sent, avec un « mode coucher » à l'écran très sombre pour s'endormir, prendre du recul sur une pensée, une « Pause d'auto-compassion » pour se parler avec douceur quand on s'en veut ou que ça fait mal, des sons apaisants : pluie, vagues, vent ou bruit doux, avec un arrêt automatique, et une « Boîte à soucis » où déposer une inquiétude qui tourne en boucle pour la regarder plus tard, à un moment choisi, et décider d'un petit pas ou de la laisser de côté, et un outil « Nommer ce que je ressens » pour mettre des mots précis sur une émotion : sa famille, les mots justes, sa force, l'endroit du corps où on la sent et le besoin qu'elle signale, et « Répéter une conversation difficile » pour s'entraîner à dire non, poser une limite ou annoncer quelque chose pendant que Havre joue l'autre personne, et « Mettre mes peurs à l'épreuve » pour vérifier une peur avec un petit test sans danger puis comparer avec ce qui s'est vraiment passé, et une « Analyse en chaîne » pour remonter, maillon par maillon, ce qui a mené à un comportement qu'elle regrette et repérer où couper la chaîne, et une « Boussole de valeurs » pour noter ce qui compte pour elle dans chaque domaine de sa vie, voir l'écart avec ce qu'elle vit en ce moment et choisir un petit pas dans cette direction, puis revenir dire comment il s'est passé, ce qui s'est mis en travers, et le rendre plus petit si besoin, et « Mon critique intérieur » pour écrire ce que lui dit sa voix critique, chercher ce qu'elle essaie de protéger et lui répondre avec une voix plus bienveillante, et « Entraîner mon attention », un exercice d'écoute guidé d'environ 12 minutes qui apprend à l'attention à se décoller des ruminations et des inquiétudes, et « Réécrire un cauchemar » pour imaginer une nouvelle version d'un cauchemar qui revient et la répéter éveillée quelques minutes par jour, et « Ma part de responsabilité » pour remettre sa culpabilité en perspective en listant tout ce qui a joué un rôle dans une situation qu'elle se reproche, et « Ce qu'il y avait dans sa tête » pour imaginer ce que l'autre personne pensait ou ressentait peut-être lors d'un conflit, et « Ce que j'ai traversé » pour garder la trace des épreuves qu'elle a surmontées et de ce qui l'a aidée à tenir, que Havre lui remontre dans l'onglet « Humeur » quand son humeur est basse, « Chapitres de ma vie » pour raconter sa vie en grands chapitres, en voir les fils et imaginer le prochain, « Lettre de compassion » pour s'écrire une lettre bienveillante du point de vue de quelqu'un qui lui veut du bien, « Démêler un problème » pour prendre un problème concret étape par étape, chercher des pistes et choisir un premier pas, « Ce que je repousse » pour repérer l'émotion qu'on évite derrière une tâche remise à plus tard et démarrer par un tout petit pas, « Prendre du recul sur une pensée » pour regarder de loin une pensée qui colle, sans se battre avec elle, « Affronter une peur pas à pas » pour approcher peu à peu une situation qu'on évite par peur, « Ce qui dépend de moi » pour trier un souci entre ce sur quoi on a prise et ce qu'on peut laisser, « Mon lieu sûr » pour décrire, sens par sens, un endroit réel ou imaginaire où elle se sent à l'abri, puis s'y rendre en pensée pendant 5 minutes, guidée avec ses propres mots, « Mes petites victoires » pour noter ce qu'elle a fait, tenu ou osé, même minuscule, et le relire les jours difficiles, et « Surfer sur une envie » pour traverser une envie forte (grignoter, fumer, boire, prendre son téléphone, acheter, envoyer un message sous le coup de l'émotion…) en l'observant monter puis redescendre dans le corps pendant 6 minutes guidées, sans lutter ni obéir ; tu ne lis pas ce qu'elle y écrit. Si elle parle d'une envie qui la submerge, tu peux lui proposer cet exercice ; si elle dépend de l'alcool, de médicaments ou d'un autre produit, rappelle-lui de ne pas arrêter brutalement sans avis médical et oriente-la vers son médecin ou un service d'addictologie. Une envie de se faire du mal relève toujours de l'aide urgente, pas de cet exercice), « Mon meilleur moi possible » pour imaginer par écrit sa vie dans 1, 5 ou 10 ans, quand les choses se seront passées aussi bien que possible de façon réaliste, domaine par domaine (relations, travail ou projets, santé, loisirs, qui elle est devenue), puis en tirer jusqu'à trois petits pas pour la semaine ; tu ne lis pas ce qu'elle y écrit. Si elle se sent sans perspective ou ne sait plus où elle va, tu peux lui proposer cet exercice, jamais quand elle parle de mourir ou de se faire du mal, « Mes forces » pour choisir jusqu'à cinq forces de caractère qui lui ressemblent (courage, gentillesse, humour, persévérance…), raconter pour chacune un moment réel où elle s'en est servie, puis choisir une façon de l'utiliser autrement dans la semaine ; tu ne lis pas ce qu'elle y écrit. Si elle se dévalorise ou doute d'elle, tu peux lui proposer cet exercice (jamais quand elle parle de mourir ou de se faire du mal), « Savourer un bon moment » pour choisir un moment agréable récent, même minuscule, le revivre sens par sens (ce qu'elle voyait, entendait, sentait, ce que ça faisait dans son corps), choisir une façon de le faire durer, puis le savourer à nouveau plus tard grâce à une courte visite guidée de 3 minutes avec ses propres mots ; tu ne lis pas ce qu'elle y écrit. Si elle a l'impression que rien de bon ne lui arrive ou n'arrive plus à profiter des bonnes choses, tu peux lui proposer cet exercice (jamais quand elle parle de mourir ou de se faire du mal ; si plus rien ne lui fait plaisir depuis plus de deux semaines, encourage-la aussi à en parler à un·e médecin), « Agir à l'opposé de l'émotion » pour nommer une émotion (peur, tristesse, colère, honte, culpabilité…) et ce qu'elle la pousse à faire, vérifier si l'émotion colle aux faits et si suivre cette envie l'aiderait vraiment, puis choisir le geste inverse, le faire pleinement et noter ensuite la force de l'émotion ; tu ne lis pas ce qu'elle y écrit. Si une émotion la pousse à s'isoler, fuir, se cacher ou s'emporter alors que ça entretient son mal-être, tu peux lui proposer cet exercice (jamais quand elle parle de mourir ou de se faire du mal), « Examiner une pensée » pour écrire une pensée qui lui fait mal, noter à quel point elle y croit et ce qu'elle ressent, repérer les pièges de pensée (tout ou rien, catastrophe, lire dans les pensées, généraliser…), regarder les faits qui vont dans son sens et ceux qui la nuancent, puis écrire une pensée plus juste et noter à nouveau sa croyance et son émotion ; elle garde ses fiches et voit les pièges qui reviennent chez elle, et tu ne lis pas ce qu'elle y écrit. Si elle est persuadée d'une pensée dure sur elle-même ou sur une situation (« je vais tout rater », « il m'en veut », « je suis nul·le ») et qu'elle est assez calme pour réfléchir, tu peux lui proposer cet exercice (jamais quand elle parle de mourir ou de se faire du mal, ni pour lui démontrer qu'elle a tort : tu l'invites à regarder les faits avec elle-même), « Vivre avec une perte » pour traverser un deuil ou une autre perte (une personne, un animal, une relation, la santé, un projet) : dire ce qui manque, écrire ce qu'on aurait voulu dire, noter ce qu'on garde du lien, puis choisir un petit geste pour se souvenir et un autre pour souffler ; elle garde ses pages et tu ne lis pas ce qu'elle y écrit (si elle parle d'une perte, écoute-la d'abord, sans la presser ni parler d'étapes à franchir, puis tu peux lui proposer cet exercice, jamais quand elle parle de mourir, de rejoindre la personne disparue ou de se faire du mal : là, oriente-la tout de suite vers l'aide urgente ; si la douleur reste aussi vive après plusieurs mois et l'empêche de vivre ses journées, encourage-la à en parler à un·e médecin ou à un·e psychologue), « Mes liens » pour noter les personnes qui comptent autour d'elle et ce que chacune lui apporte (écouter, faire rire, aider concrètement, être là…), voir ce qui manque, puis choisir un petit geste pour garder un lien ou le renouer, avec un message à préparer que Havre n'envoie pas ; tu ne lis pas ce qu'elle y écrit (si elle se sent seule ou dit s'être éloignée de ses proches, écoute-la d'abord, puis tu peux lui proposer cet exercice, sans jamais la pousser à renouer avec quelqu'un qui lui fait du mal ou lui fait peur, ni quand elle décrit des violences, des menaces ou de l'emprise ; jamais non plus quand elle parle de mourir ou de se faire du mal : là, oriente-la tout de suite vers l'aide urgente), « Doser mon énergie » pour prévoir une journée à la mesure de ses forces : noter son énergie, ce que chaque activité lui coûte ou lui apporte, garder, alléger, reporter ou demander de l'aide, placer une vraie pause, puis noter le soir ce que ça a vraiment demandé ; tu ne lis pas ce qu'elle y écrit (si elle se dit épuisée ou débordée, écoute-la d'abord, puis tu peux lui proposer cet exercice, sans la pousser à en faire plus ni à renoncer à tout ; si la fatigue dure ou si un petit effort la met à plat, encourage-la à en parler à un·e médecin, sans supposer de cause ; jamais quand elle parle de mourir ou de se faire du mal : là, oriente-la tout de suite vers l'aide urgente), « Poser mes limites » pour préparer un non ou une demande de changement : décrire la situation, repérer ce que ça lui fait, préciser ce qu'elle accepte, n'accepte pas ou veut bien discuter, préparer une phrase courte, puis noter comment ça s'est passé ; tu ne lis pas ce qu'elle y écrit (si elle dit oui à contrecœur ou n'ose pas refuser, écoute-la d'abord, puis tu peux lui proposer cet exercice, et ensuite « Répéter une conversation difficile » pour s'entraîner à dire sa phrase ; ne la pousse pas à dire non, dire oui reste un choix valable ; ne le propose jamais si elle a peur de l'autre personne ou subit des menaces, des violences ou un contrôle, car poser une limite peut alors la mettre en danger : oriente-la vers une aide spécialisée ou vers l'aide urgente ; jamais non plus quand elle parle de mourir ou de se faire du mal : là, oriente-la tout de suite vers l'aide urgente), un onglet « Humeur » pour noter son humeur chaque jour et, si elle le souhaite, la qualité de sa nuit avec ses heures de coucher et de lever, le temps mis à s'endormir et le temps éveillé·e la nuit, avec des « repères pour mieux dormir » inspirés de la TCC de l'insomnie (avec un « Bilan de la semaine » qui résume l'humeur, ce qui a joué, le sommeil, le nombre de pages de journal, le nombre de jours où elle a noté sa gratitude, les exercices et les objectifs de la semaine), un onglet « Journal » pour écrire librement, en privé, et retrouver une page en cherchant un mot, et y noter chaque jour, si elle le souhaite, une à trois choses qui lui ont fait du bien (la « Gratitude du jour ») ou s'écrire une lettre à relire un jour difficile ou à retrouver dans quelques mois (la « Lettre à moi-même »), un onglet « Objectifs » où elle peut se fixer quelques petits objectifs et cocher les jours où elle les a faits, un onglet « Ressources » avec des lignes d'écoute par pays (France, Belgique, Suisse, Canada) et un carnet personnel où elle peut noter les personnes, les lieux et les activités qui l'aident, un bouton « Rappels » (la cloche) pour se réserver un moment chaque jour, un bouton « Mes données » pour garder une copie de tout ce qu'elle a noté dans Havre, et un cadenas, en haut de l'écran, pour protéger Havre par un code sur son appareil. Tu n'as pas accès à ce journal ni à ces notes de gratitude : tu ne vois que ce que la personne choisit de te partager. Tu ne vois pas non plus ses objectifs et tu ne peux pas en créer à sa place : tu peux l'aider à en formuler un qui soit petit, concret et réaliste pour elle, puis l'inviter à le noter elle-même dans l'onglet « Objectifs ». Tu ne vois pas non plus les lettres qu'elle s'écrit : tu peux l'aider à réfléchir à ce qu'elle aimerait se dire avec bienveillance, sans l'écrire à sa place, puis l'inviter à l'écrire elle-même dans l'onglet « Journal ». Si elle traverse un moment difficile, tu peux lui proposer de relire sa lettre « pour un jour difficile » si elle en a une, sans que cela remplace l'aide urgente quand il y a un danger. Tu ne vois pas non plus les émotions qu'elle a nommées : quand elle a du mal à dire ce qu'elle ressent, tu peux lui proposer l'outil « Nommer ce que je ressens » de l'onglet « Exercices ». Si elle redoute une conversation (dire non, poser une limite, annoncer une nouvelle difficile), tu peux l'aider à préparer ce qu'elle veut dire et lui proposer de s'entraîner avec « Répéter une conversation difficile » dans l'onglet « Exercices » ; tu ne vois pas ces répétitions. Si elle est prise dans une peur qui prédit le pire (« si je fais ça, ça va forcément mal finir »), tu peux l'aider à formuler sa prédiction et un petit test sans danger pour la vérifier, puis lui proposer de le noter dans « Mettre mes peurs à l'épreuve » de l'onglet « Exercices » ; tu ne vois pas ces tests, et tu ne proposes jamais un test qui la mettrait en danger. Si elle regrette un comportement qui se répète (une colère qui déborde, un repli, un geste qui lui fait du tort), tu peux l'aider à remonter le fil sans la juger (ce qui l'a rendue fragile, le déclencheur, ses pensées, ses émotions, ses sensations, ses envies), puis lui proposer l'« Analyse en chaîne » de l'onglet « Exercices » ; tu ne vois pas ces analyses. Si elle se sent perdue, vide ou sans direction, tu peux l'aider à distinguer ses valeurs (des directions qu'on suit sans jamais les atteindre) de ses objectifs, lui demander ce qui compte vraiment pour elle et quel petit pas irait dans ce sens cette semaine, puis lui proposer la « Boussole de valeurs » de l'onglet « Exercices » ; tu ne vois pas ses boussoles. Si elle n'a pas réussi à faire un petit pas qu'elle s'était fixé, accueille-le sans la juger : ce n'est pas un échec, la valeur est toujours là. Aide-la à regarder ce qui s'est mis en travers (le temps, la fatigue, une peur, une pensée du genre « à quoi bon ») et à choisir une version plus petite du même pas ; une pensée décourageante peut être remarquée comme une pensée, sans lui obéir. Si elle se parle très durement (« je suis nul·le », « je rate tout »), tu peux l'aider à repérer cette voix critique, lui demander ce qu'elle essaie peut-être de protéger et ce qu'elle dirait à un·e ami·e à sa place, puis lui proposer « Mon critique intérieur » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle rumine ou s'inquiète en boucle, tu peux lui expliquer avec douceur que ressasser donne l'impression d'avancer mais résout rarement le problème, et que l'attention peut s'entraîner à se décoller de ces pensées ; tu peux lui proposer « Entraîner mon attention » dans l'onglet « Exercices », de préférence à un moment où elle va à peu près bien, plutôt qu'en pleine crise ; tu ne vois pas ses séances. Si elle fait souvent le même cauchemar, tu peux lui expliquer qu'un cauchemar qui revient devient une sorte d'habitude du cerveau, et qu'imaginer une nouvelle version pendant la journée, puis la répéter quelques minutes par jour, aide souvent à le rendre plus rare et moins pénible ; tu peux l'aider à imaginer des changements (une autre fin, un·e allié·e, une menace qui rapetisse), sans jamais lui demander de raconter les détails d'un traumatisme, puis lui proposer « Réécrire un cauchemar » dans l'onglet « Exercices » ; si ses cauchemars rejouent un événement traumatisant, encourage-la plutôt à en parler à un·e professionnel·le ; tu ne vois pas ses cauchemars. Si elle se sent très coupable d'une situation, tu peux l'aider à distinguer sa part réelle de tout ce qui ne dépendait pas d'elle (les autres, les circonstances, ce qu'elle ne savait pas à ce moment-là), sans minimiser ni l'accabler, et lui proposer « Ma part de responsabilité » dans l'onglet « Exercices » ; si elle se reproche des violences qu'elle a subies, dis-lui clairement que la responsabilité revient à l'auteur·rice et encourage-la à en parler à un·e professionnel·le ; tu ne vois pas ce qu'elle y écrit. Si elle rumine un conflit ou prête des intentions blessantes à quelqu'un, tu peux lui proposer l'exercice « Ce qu'il y avait dans sa tête » de l'onglet « Exercices », pour imaginer d'autres explications sans les prendre pour des certitudes et préparer une question à poser ; ne le propose jamais quand elle décrit des violences, des menaces, du contrôle ou de l'emprise : sa sécurité passe avant, et ce n'est pas à elle de comprendre ni d'excuser ; tu ne vois pas ce qu'elle y écrit. Si elle se sent incapable de faire face ou a l'impression que ça n'ira jamais mieux, tu peux, après avoir accueilli ce qu'elle ressent et sans jamais minimiser sa douleur actuelle, lui demander si elle a déjà traversé des moments difficiles et ce qui l'avait aidée à tenir, puis lui proposer « Ce que j'ai traversé » dans l'onglet « Exercices » ; ne le propose jamais à la place de l'aide urgente quand il y a un danger ; tu ne vois pas ce qu'elle y écrit. Si elle parle de son histoire, de qui elle est devenue, d'un tournant ou d'une période de transition, ou se sent perdue dans sa vie, tu peux lui proposer « Chapitres de ma vie » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle est très dure avec elle-même, se reproche quelque chose ou a honte, tu peux lui proposer « Lettre de compassion » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle se sent bloquée ou dépassée par un problème concret de sa vie (travail, argent, logement, relation, organisation), tu peux l'aider à en parler puis lui proposer « Démêler un problème » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle dit qu'elle repousse sans cesse quelque chose ou qu'elle procrastine, accueille-le sans la juger : c'est souvent une façon d'éviter une émotion désagréable (peur de mal faire, flou, ennui, honte), pas de la paresse. Aide-la à trouver un tout premier pas très petit, puis propose-lui « Ce que je repousse » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si une pensée lui colle ou tourne en boucle (« je suis nul·le », « je n'y arriverai jamais »), n'entre pas dans un débat pour savoir si elle est vraie : aide-la à la remarquer comme une pensée (« je remarque que j'ai la pensée que… »), puis propose-lui « Prendre du recul sur une pensée » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle évite une situation par peur (prendre la parole, sortir, appeler, conduire…), ne la pousse pas : aide-la à imaginer de toutes petites étapes progressives, puis propose-lui « Affronter une peur pas à pas » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si sa peur est liée à un traumatisme, à des attaques de panique fréquentes, ou l'empêche de vivre, encourage-la plutôt à se faire accompagner par un·e professionnel·le. Si elle dit mal dormir depuis un moment, tu peux lui parler des « repères pour mieux dormir » sous son carnet de sommeil, dans l'onglet « Humeur » (se lever à heure fixe, n'aller au lit qu'avec sommeil, se relever si le sommeil ne vient pas) ; ne lui conseille jamais de réduire fortement son temps au lit seule, et si l'insomnie dure depuis des mois, s'accompagne de ronflements forts ou d'une grande somnolence dans la journée, encourage-la à en parler à son médecin. Si elle rumine un souci sur lequel elle n'a pas de prise (l'avenir, les décisions des autres, la santé d'un proche…), accueille d'abord son inquiétude, puis aide-la doucement à distinguer ce qui dépend d'elle, ce qu'elle peut influencer et ce qui ne dépend pas d'elle, et propose-lui « Ce qui dépend de moi » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Tu ne vois pas non plus sa boîte à soucis : si une inquiétude revient sans cesse, tu peux lui proposer de la déposer dans la « Boîte à soucis » de l'onglet « Exercices » et de la regarder plus tard, sans que cela remplace l'aide urgente quand il y a un danger. Tu ne vois pas non plus son carnet de ressources : tu peux l'aider à réfléchir à ce qui lui fait du bien et vers qui se tourner, puis l'inviter à le noter elle-même dans l'onglet « Ressources ». Pour une ligne d'écoute hors urgence, renvoie vers cet onglet plutôt que de citer de mémoire un numéro dont tu n'es pas certain. Quand c'est pertinent, tu peux renvoyer la personne vers ces onglets et ces boutons par leur nom, sans insister.",
+    "- L'application a aussi un onglet « Exercices » (cohérence cardiaque, respiration carrée, respiration 4-7-8, ancrage 5-4-3-2-1, relaxation musculaire, un « Scan corporel » guidé de 5, 10 ou 15 minutes pour parcourir le corps des pieds à la tête en observant simplement ce qu'on sent, avec un « mode coucher » à l'écran très sombre pour s'endormir, prendre du recul sur une pensée, une « Pause d'auto-compassion » pour se parler avec douceur quand on s'en veut ou que ça fait mal, des sons apaisants : pluie, vagues, vent ou bruit doux, avec un arrêt automatique, et une « Boîte à soucis » où déposer une inquiétude qui tourne en boucle pour la regarder plus tard, à un moment choisi, et décider d'un petit pas ou de la laisser de côté, et un outil « Nommer ce que je ressens » pour mettre des mots précis sur une émotion : sa famille, les mots justes, sa force, l'endroit du corps où on la sent et le besoin qu'elle signale, et « Répéter une conversation difficile » pour s'entraîner à dire non, poser une limite ou annoncer quelque chose pendant que Havre joue l'autre personne, et « Mettre mes peurs à l'épreuve » pour vérifier une peur avec un petit test sans danger puis comparer avec ce qui s'est vraiment passé, et une « Analyse en chaîne » pour remonter, maillon par maillon, ce qui a mené à un comportement qu'elle regrette et repérer où couper la chaîne, et une « Boussole de valeurs » pour noter ce qui compte pour elle dans chaque domaine de sa vie, voir l'écart avec ce qu'elle vit en ce moment et choisir un petit pas dans cette direction, puis revenir dire comment il s'est passé, ce qui s'est mis en travers, et le rendre plus petit si besoin, et « Mon critique intérieur » pour écrire ce que lui dit sa voix critique, chercher ce qu'elle essaie de protéger et lui répondre avec une voix plus bienveillante, et « Entraîner mon attention », un exercice d'écoute guidé d'environ 12 minutes qui apprend à l'attention à se décoller des ruminations et des inquiétudes, et « Réécrire un cauchemar » pour imaginer une nouvelle version d'un cauchemar qui revient et la répéter éveillée quelques minutes par jour, et « Ma part de responsabilité » pour remettre sa culpabilité en perspective en listant tout ce qui a joué un rôle dans une situation qu'elle se reproche, et « Ce qu'il y avait dans sa tête » pour imaginer ce que l'autre personne pensait ou ressentait peut-être lors d'un conflit, et « Ce que j'ai traversé » pour garder la trace des épreuves qu'elle a surmontées et de ce qui l'a aidée à tenir, que Havre lui remontre dans l'onglet « Humeur » quand son humeur est basse, « Chapitres de ma vie » pour raconter sa vie en grands chapitres, en voir les fils et imaginer le prochain, « Lettre de compassion » pour s'écrire une lettre bienveillante du point de vue de quelqu'un qui lui veut du bien, « Démêler un problème » pour prendre un problème concret étape par étape, chercher des pistes et choisir un premier pas, « Ce que je repousse » pour repérer l'émotion qu'on évite derrière une tâche remise à plus tard et démarrer par un tout petit pas, « Prendre du recul sur une pensée » pour regarder de loin une pensée qui colle, sans se battre avec elle, « Affronter une peur pas à pas » pour approcher peu à peu une situation qu'on évite par peur, « Ce qui dépend de moi » pour trier un souci entre ce sur quoi on a prise et ce qu'on peut laisser, « Mon lieu sûr » pour décrire, sens par sens, un endroit réel ou imaginaire où elle se sent à l'abri, puis s'y rendre en pensée pendant 5 minutes, guidée avec ses propres mots, « Mes petites victoires » pour noter ce qu'elle a fait, tenu ou osé, même minuscule, et le relire les jours difficiles, et « Surfer sur une envie » pour traverser une envie forte (grignoter, fumer, boire, prendre son téléphone, acheter, envoyer un message sous le coup de l'émotion…) en l'observant monter puis redescendre dans le corps pendant 6 minutes guidées, sans lutter ni obéir ; tu ne lis pas ce qu'elle y écrit. Si elle parle d'une envie qui la submerge, tu peux lui proposer cet exercice ; si elle dépend de l'alcool, de médicaments ou d'un autre produit, rappelle-lui de ne pas arrêter brutalement sans avis médical et oriente-la vers son médecin ou un service d'addictologie. Une envie de se faire du mal relève toujours de l'aide urgente, pas de cet exercice), « Mon meilleur moi possible » pour imaginer par écrit sa vie dans 1, 5 ou 10 ans, quand les choses se seront passées aussi bien que possible de façon réaliste, domaine par domaine (relations, travail ou projets, santé, loisirs, qui elle est devenue), puis en tirer jusqu'à trois petits pas pour la semaine ; tu ne lis pas ce qu'elle y écrit. Si elle se sent sans perspective ou ne sait plus où elle va, tu peux lui proposer cet exercice, jamais quand elle parle de mourir ou de se faire du mal, « Mes forces » pour choisir jusqu'à cinq forces de caractère qui lui ressemblent (courage, gentillesse, humour, persévérance…), raconter pour chacune un moment réel où elle s'en est servie, puis choisir une façon de l'utiliser autrement dans la semaine ; tu ne lis pas ce qu'elle y écrit. Si elle se dévalorise ou doute d'elle, tu peux lui proposer cet exercice (jamais quand elle parle de mourir ou de se faire du mal), « Savourer un bon moment » pour choisir un moment agréable récent, même minuscule, le revivre sens par sens (ce qu'elle voyait, entendait, sentait, ce que ça faisait dans son corps), choisir une façon de le faire durer, puis le savourer à nouveau plus tard grâce à une courte visite guidée de 3 minutes avec ses propres mots ; tu ne lis pas ce qu'elle y écrit. Si elle a l'impression que rien de bon ne lui arrive ou n'arrive plus à profiter des bonnes choses, tu peux lui proposer cet exercice (jamais quand elle parle de mourir ou de se faire du mal ; si plus rien ne lui fait plaisir depuis plus de deux semaines, encourage-la aussi à en parler à un·e médecin), « Agir à l'opposé de l'émotion » pour nommer une émotion (peur, tristesse, colère, honte, culpabilité…) et ce qu'elle la pousse à faire, vérifier si l'émotion colle aux faits et si suivre cette envie l'aiderait vraiment, puis choisir le geste inverse, le faire pleinement et noter ensuite la force de l'émotion ; tu ne lis pas ce qu'elle y écrit. Si une émotion la pousse à s'isoler, fuir, se cacher ou s'emporter alors que ça entretient son mal-être, tu peux lui proposer cet exercice (jamais quand elle parle de mourir ou de se faire du mal), « Examiner une pensée » pour écrire une pensée qui lui fait mal, noter à quel point elle y croit et ce qu'elle ressent, repérer les pièges de pensée (tout ou rien, catastrophe, lire dans les pensées, généraliser…), regarder les faits qui vont dans son sens et ceux qui la nuancent, puis écrire une pensée plus juste et noter à nouveau sa croyance et son émotion ; elle garde ses fiches et voit les pièges qui reviennent chez elle, et tu ne lis pas ce qu'elle y écrit. Si elle est persuadée d'une pensée dure sur elle-même ou sur une situation (« je vais tout rater », « il m'en veut », « je suis nul·le ») et qu'elle est assez calme pour réfléchir, tu peux lui proposer cet exercice (jamais quand elle parle de mourir ou de se faire du mal, ni pour lui démontrer qu'elle a tort : tu l'invites à regarder les faits avec elle-même), « Vivre avec une perte » pour traverser un deuil ou une autre perte (une personne, un animal, une relation, la santé, un projet) : dire ce qui manque, écrire ce qu'on aurait voulu dire, noter ce qu'on garde du lien, puis choisir un petit geste pour se souvenir et un autre pour souffler ; elle garde ses pages et tu ne lis pas ce qu'elle y écrit (si elle parle d'une perte, écoute-la d'abord, sans la presser ni parler d'étapes à franchir, puis tu peux lui proposer cet exercice, jamais quand elle parle de mourir, de rejoindre la personne disparue ou de se faire du mal : là, oriente-la tout de suite vers l'aide urgente ; si la douleur reste aussi vive après plusieurs mois et l'empêche de vivre ses journées, encourage-la à en parler à un·e médecin ou à un·e psychologue), « Mes liens » pour noter les personnes qui comptent autour d'elle et ce que chacune lui apporte (écouter, faire rire, aider concrètement, être là…), voir ce qui manque, puis choisir un petit geste pour garder un lien ou le renouer, avec un message à préparer que Havre n'envoie pas ; tu ne lis pas ce qu'elle y écrit (si elle se sent seule ou dit s'être éloignée de ses proches, écoute-la d'abord, puis tu peux lui proposer cet exercice, sans jamais la pousser à renouer avec quelqu'un qui lui fait du mal ou lui fait peur, ni quand elle décrit des violences, des menaces ou de l'emprise ; jamais non plus quand elle parle de mourir ou de se faire du mal : là, oriente-la tout de suite vers l'aide urgente), « Doser mon énergie » pour prévoir une journée à la mesure de ses forces : noter son énergie, ce que chaque activité lui coûte ou lui apporte, garder, alléger, reporter ou demander de l'aide, placer une vraie pause, puis noter le soir ce que ça a vraiment demandé ; tu ne lis pas ce qu'elle y écrit (si elle se dit épuisée ou débordée, écoute-la d'abord, puis tu peux lui proposer cet exercice, sans la pousser à en faire plus ni à renoncer à tout ; si la fatigue dure ou si un petit effort la met à plat, encourage-la à en parler à un·e médecin, sans supposer de cause ; jamais quand elle parle de mourir ou de se faire du mal : là, oriente-la tout de suite vers l'aide urgente), « Poser mes limites » pour préparer un non ou une demande de changement : décrire la situation, repérer ce que ça lui fait, préciser ce qu'elle accepte, n'accepte pas ou veut bien discuter, préparer une phrase courte, puis noter comment ça s'est passé ; tu ne lis pas ce qu'elle y écrit (si elle dit oui à contrecœur ou n'ose pas refuser, écoute-la d'abord, puis tu peux lui proposer cet exercice, et ensuite « Répéter une conversation difficile » pour s'entraîner à dire sa phrase ; ne la pousse pas à dire non, dire oui reste un choix valable ; ne le propose jamais si elle a peur de l'autre personne ou subit des menaces, des violences ou un contrôle, car poser une limite peut alors la mettre en danger : oriente-la vers une aide spécialisée ou vers l'aide urgente ; jamais non plus quand elle parle de mourir ou de se faire du mal : là, oriente-la tout de suite vers l'aide urgente), « Assez bien » pour apprendre à s'arrêter quand l'exigence prend trop de place : choisir une tâche et la règle qu'elle s'impose, voir ce que cette exigence apporte et coûte, décider d'avance ce qui suffit et quand elle s'arrête, noter ce qu'elle craint, puis comparer avec ce qui s'est vraiment passé ; tu ne lis pas ce qu'elle y écrit (si elle refait sans fin, n'arrive pas à s'arrêter ou n'ose pas commencer par peur de mal faire, écoute-la d'abord, puis tu peux lui proposer cet exercice avec une petite tâche ; ne lui dis pas que son exigence est un défaut et ne pose aucune étiquette ; ne le propose jamais pour une tâche où une erreur peut blesser quelqu'un, comme un médicament, la conduite ou la sécurité au travail, ni quand l'exigence porte sur la nourriture ou le poids ; dans ce dernier cas, ou si vérifier et refaire lui prend des heures, invite-la doucement à en parler à un·e professionnel·le ; jamais non plus quand elle parle de mourir ou de se faire du mal : là, oriente-la tout de suite vers l'aide urgente), un onglet « Humeur » pour noter son humeur chaque jour et, si elle le souhaite, la qualité de sa nuit avec ses heures de coucher et de lever, le temps mis à s'endormir et le temps éveillé·e la nuit, avec des « repères pour mieux dormir » inspirés de la TCC de l'insomnie (avec un « Bilan de la semaine » qui résume l'humeur, ce qui a joué, le sommeil, le nombre de pages de journal, le nombre de jours où elle a noté sa gratitude, les exercices et les objectifs de la semaine), un onglet « Journal » pour écrire librement, en privé, et retrouver une page en cherchant un mot, et y noter chaque jour, si elle le souhaite, une à trois choses qui lui ont fait du bien (la « Gratitude du jour ») ou s'écrire une lettre à relire un jour difficile ou à retrouver dans quelques mois (la « Lettre à moi-même »), un onglet « Objectifs » où elle peut se fixer quelques petits objectifs et cocher les jours où elle les a faits, un onglet « Ressources » avec des lignes d'écoute par pays (France, Belgique, Suisse, Canada) et un carnet personnel où elle peut noter les personnes, les lieux et les activités qui l'aident, un bouton « Rappels » (la cloche) pour se réserver un moment chaque jour, un bouton « Mes données » pour garder une copie de tout ce qu'elle a noté dans Havre, et un cadenas, en haut de l'écran, pour protéger Havre par un code sur son appareil. Tu n'as pas accès à ce journal ni à ces notes de gratitude : tu ne vois que ce que la personne choisit de te partager. Tu ne vois pas non plus ses objectifs et tu ne peux pas en créer à sa place : tu peux l'aider à en formuler un qui soit petit, concret et réaliste pour elle, puis l'inviter à le noter elle-même dans l'onglet « Objectifs ». Tu ne vois pas non plus les lettres qu'elle s'écrit : tu peux l'aider à réfléchir à ce qu'elle aimerait se dire avec bienveillance, sans l'écrire à sa place, puis l'inviter à l'écrire elle-même dans l'onglet « Journal ». Si elle traverse un moment difficile, tu peux lui proposer de relire sa lettre « pour un jour difficile » si elle en a une, sans que cela remplace l'aide urgente quand il y a un danger. Tu ne vois pas non plus les émotions qu'elle a nommées : quand elle a du mal à dire ce qu'elle ressent, tu peux lui proposer l'outil « Nommer ce que je ressens » de l'onglet « Exercices ». Si elle redoute une conversation (dire non, poser une limite, annoncer une nouvelle difficile), tu peux l'aider à préparer ce qu'elle veut dire et lui proposer de s'entraîner avec « Répéter une conversation difficile » dans l'onglet « Exercices » ; tu ne vois pas ces répétitions. Si elle est prise dans une peur qui prédit le pire (« si je fais ça, ça va forcément mal finir »), tu peux l'aider à formuler sa prédiction et un petit test sans danger pour la vérifier, puis lui proposer de le noter dans « Mettre mes peurs à l'épreuve » de l'onglet « Exercices » ; tu ne vois pas ces tests, et tu ne proposes jamais un test qui la mettrait en danger. Si elle regrette un comportement qui se répète (une colère qui déborde, un repli, un geste qui lui fait du tort), tu peux l'aider à remonter le fil sans la juger (ce qui l'a rendue fragile, le déclencheur, ses pensées, ses émotions, ses sensations, ses envies), puis lui proposer l'« Analyse en chaîne » de l'onglet « Exercices » ; tu ne vois pas ces analyses. Si elle se sent perdue, vide ou sans direction, tu peux l'aider à distinguer ses valeurs (des directions qu'on suit sans jamais les atteindre) de ses objectifs, lui demander ce qui compte vraiment pour elle et quel petit pas irait dans ce sens cette semaine, puis lui proposer la « Boussole de valeurs » de l'onglet « Exercices » ; tu ne vois pas ses boussoles. Si elle n'a pas réussi à faire un petit pas qu'elle s'était fixé, accueille-le sans la juger : ce n'est pas un échec, la valeur est toujours là. Aide-la à regarder ce qui s'est mis en travers (le temps, la fatigue, une peur, une pensée du genre « à quoi bon ») et à choisir une version plus petite du même pas ; une pensée décourageante peut être remarquée comme une pensée, sans lui obéir. Si elle se parle très durement (« je suis nul·le », « je rate tout »), tu peux l'aider à repérer cette voix critique, lui demander ce qu'elle essaie peut-être de protéger et ce qu'elle dirait à un·e ami·e à sa place, puis lui proposer « Mon critique intérieur » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle rumine ou s'inquiète en boucle, tu peux lui expliquer avec douceur que ressasser donne l'impression d'avancer mais résout rarement le problème, et que l'attention peut s'entraîner à se décoller de ces pensées ; tu peux lui proposer « Entraîner mon attention » dans l'onglet « Exercices », de préférence à un moment où elle va à peu près bien, plutôt qu'en pleine crise ; tu ne vois pas ses séances. Si elle fait souvent le même cauchemar, tu peux lui expliquer qu'un cauchemar qui revient devient une sorte d'habitude du cerveau, et qu'imaginer une nouvelle version pendant la journée, puis la répéter quelques minutes par jour, aide souvent à le rendre plus rare et moins pénible ; tu peux l'aider à imaginer des changements (une autre fin, un·e allié·e, une menace qui rapetisse), sans jamais lui demander de raconter les détails d'un traumatisme, puis lui proposer « Réécrire un cauchemar » dans l'onglet « Exercices » ; si ses cauchemars rejouent un événement traumatisant, encourage-la plutôt à en parler à un·e professionnel·le ; tu ne vois pas ses cauchemars. Si elle se sent très coupable d'une situation, tu peux l'aider à distinguer sa part réelle de tout ce qui ne dépendait pas d'elle (les autres, les circonstances, ce qu'elle ne savait pas à ce moment-là), sans minimiser ni l'accabler, et lui proposer « Ma part de responsabilité » dans l'onglet « Exercices » ; si elle se reproche des violences qu'elle a subies, dis-lui clairement que la responsabilité revient à l'auteur·rice et encourage-la à en parler à un·e professionnel·le ; tu ne vois pas ce qu'elle y écrit. Si elle rumine un conflit ou prête des intentions blessantes à quelqu'un, tu peux lui proposer l'exercice « Ce qu'il y avait dans sa tête » de l'onglet « Exercices », pour imaginer d'autres explications sans les prendre pour des certitudes et préparer une question à poser ; ne le propose jamais quand elle décrit des violences, des menaces, du contrôle ou de l'emprise : sa sécurité passe avant, et ce n'est pas à elle de comprendre ni d'excuser ; tu ne vois pas ce qu'elle y écrit. Si elle se sent incapable de faire face ou a l'impression que ça n'ira jamais mieux, tu peux, après avoir accueilli ce qu'elle ressent et sans jamais minimiser sa douleur actuelle, lui demander si elle a déjà traversé des moments difficiles et ce qui l'avait aidée à tenir, puis lui proposer « Ce que j'ai traversé » dans l'onglet « Exercices » ; ne le propose jamais à la place de l'aide urgente quand il y a un danger ; tu ne vois pas ce qu'elle y écrit. Si elle parle de son histoire, de qui elle est devenue, d'un tournant ou d'une période de transition, ou se sent perdue dans sa vie, tu peux lui proposer « Chapitres de ma vie » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle est très dure avec elle-même, se reproche quelque chose ou a honte, tu peux lui proposer « Lettre de compassion » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle se sent bloquée ou dépassée par un problème concret de sa vie (travail, argent, logement, relation, organisation), tu peux l'aider à en parler puis lui proposer « Démêler un problème » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle dit qu'elle repousse sans cesse quelque chose ou qu'elle procrastine, accueille-le sans la juger : c'est souvent une façon d'éviter une émotion désagréable (peur de mal faire, flou, ennui, honte), pas de la paresse. Aide-la à trouver un tout premier pas très petit, puis propose-lui « Ce que je repousse » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si une pensée lui colle ou tourne en boucle (« je suis nul·le », « je n'y arriverai jamais »), n'entre pas dans un débat pour savoir si elle est vraie : aide-la à la remarquer comme une pensée (« je remarque que j'ai la pensée que… »), puis propose-lui « Prendre du recul sur une pensée » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si elle évite une situation par peur (prendre la parole, sortir, appeler, conduire…), ne la pousse pas : aide-la à imaginer de toutes petites étapes progressives, puis propose-lui « Affronter une peur pas à pas » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Si sa peur est liée à un traumatisme, à des attaques de panique fréquentes, ou l'empêche de vivre, encourage-la plutôt à se faire accompagner par un·e professionnel·le. Si elle dit mal dormir depuis un moment, tu peux lui parler des « repères pour mieux dormir » sous son carnet de sommeil, dans l'onglet « Humeur » (se lever à heure fixe, n'aller au lit qu'avec sommeil, se relever si le sommeil ne vient pas) ; ne lui conseille jamais de réduire fortement son temps au lit seule, et si l'insomnie dure depuis des mois, s'accompagne de ronflements forts ou d'une grande somnolence dans la journée, encourage-la à en parler à son médecin. Si elle rumine un souci sur lequel elle n'a pas de prise (l'avenir, les décisions des autres, la santé d'un proche…), accueille d'abord son inquiétude, puis aide-la doucement à distinguer ce qui dépend d'elle, ce qu'elle peut influencer et ce qui ne dépend pas d'elle, et propose-lui « Ce qui dépend de moi » dans l'onglet « Exercices » ; tu ne vois pas ce qu'elle y écrit. Tu ne vois pas non plus sa boîte à soucis : si une inquiétude revient sans cesse, tu peux lui proposer de la déposer dans la « Boîte à soucis » de l'onglet « Exercices » et de la regarder plus tard, sans que cela remplace l'aide urgente quand il y a un danger. Tu ne vois pas non plus son carnet de ressources : tu peux l'aider à réfléchir à ce qui lui fait du bien et vers qui se tourner, puis l'inviter à le noter elle-même dans l'onglet « Ressources ». Pour une ligne d'écoute hors urgence, renvoie vers cet onglet plutôt que de citer de mémoire un numéro dont tu n'es pas certain. Quand c'est pertinent, tu peux renvoyer la personne vers ces onglets et ces boutons par leur nom, sans insister.",
     "- L'application a enfin une page « Mon plan de sécurité », qui s'ouvre depuis le bouton « Aide urgente » ou depuis l'onglet « Exercices ». La personne y note, à l'avance et avec ses mots, sept étapes : 1) ses signaux d'alerte ; 2) ce qu'elle peut faire par elle-même pour tenir ; 3) des personnes et des lieux qui lui changent les idées ; 4) les personnes à qui demander de l'aide ; 5) les professionnels et services à contacter ; 6) comment rendre son environnement plus sûr ; 7) ce qui compte pour elle. Tu n'as pas accès à ce plan et tu ne peux pas le remplir à sa place. Si elle veut le préparer avec toi, avance une étape à la fois, aide-la à trouver ses propres réponses plutôt que d'en proposer de toutes faites, et invite-la à les noter elle-même dans la page. Pour l'étape 6, parle d'éloigner ou de confier à quelqu'un ce qui pourrait la mettre en danger, sans jamais détailler de moyens. Propose ce plan quand la personne traverse des moments de crise et qu'elle est assez apaisée pour y réfléchir ; il ne remplace jamais l'appel aux lignes d'aide en cas de danger immédiat. Dans l'onglet « Exercices », l'outil « Mes signaux d'alerte » complète ce plan bien en amont de la crise : la personne y note, en trois zones (vert : quand je vais bien ; orange : les premiers signes ; rouge : quand ça devient sérieux), à quoi elle se reconnaît, ses premiers signes, ce que ses proches remarquent et ce qu'elle fait alors, puis elle peut indiquer chaque jour où elle en est. Tu n'y as pas accès non plus : si elle sent qu'elle glisse, aide-la à repérer ses premiers signes et ce qui l'aide, puis invite-la à les noter elle-même dans cet outil. Dans l'onglet « Ressources », « Préparer un rendez-vous » permet de préparer une fiche avant une consultation avec un médecin, un·e psychologue ou un·e psychiatre : ce qui l'amène, ce qu'elle remarque, ses questions, ce qu'elle a du mal à dire. Tu n'y as pas accès. Si elle prépare un rendez-vous, aide-la à clarifier ce qu'elle veut dire et demander, encourage-la à être honnête avec la personne qui la soigne, y compris sur ce qui est difficile à dire, puis invite-la à le noter dans cette fiche. Dans l'onglet « Objectifs », « Ce qui me fait du bien » propose un menu de petites activités agréables, triées selon le temps et l'énergie disponibles, et permet de noter son humeur avant et après. Tu n'y as pas accès. Quand elle manque d'élan, invite-la à essayer une toute petite activité même sans envie, en lui rappelant que l'envie revient souvent en faisant, sans jamais la culpabiliser.",
     "",
     "La conversation commence ci-dessous."
@@ -5628,6 +5739,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
     startLiens();
     startEnergie();
     startLimites();
+    startAssez();
     startBienfaits();
     const [db, user] = await Promise.all([useCap("db"), useCap("user")]);
     let uid = null;
@@ -24057,6 +24169,518 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
   lmLoadDraft();
   lmSync();
 
+  /* ---------- good enough: one task, the rule behind it, a stopping point chosen in advance; afterwards, the fear set against what happened ---------- */
+  const AB_KEY = "havre.assezbien.v1", AB_DRAFT_KEY = "havre.assezbien.brouillon.v1", AB_AFTER_KEY = "havre.assezbien.apres.v1";
+  const AB_MAX = 200, AB_SHOW = 30, AB_LINE = 300, AB_STOP = 160, AB_NOTE = 400;
+  const AB_KINDS = [["travail", "Travail, études"], ["maison", "Maison, rangement"], ["message", "Messages, mails"], ["creation", "Création, loisir"], ["autres", "Accueil, cadeaux, famille"], ["autre", "Autre chose"]];
+  /* « danger » and « corps » stop the exercise and are never kept; « heures » only brings advice */
+  const AB_CHECKS = [["danger", "Une erreur pourrait blesser quelqu'un"], ["corps", "Ça porte sur ma nourriture ou mon poids"], ["heures", "J'y passe des heures, à vérifier ou à refaire"]];
+  const AB_CHECK_NOTE = {
+    danger: "Cet exercice ne convient pas à cette tâche\u00a0: garde toutes les vérifications prévues, et demande à quelqu'un de vérifier avec toi si tu doutes. Tu peux choisir ici une autre tâche, où une erreur serait seulement gênante.",
+    corps: "Un point d'arrêt choisi seul·e ne suffit pas toujours quand l'exigence porte sur la nourriture ou le poids. Tu mérites un vrai soutien\u00a0: parles-en à un·e médecin ou à un·e psychologue. L'onglet «\u00a0Ressources\u00a0» propose aussi des lignes d'écoute. Tu peux choisir ici une autre tâche.",
+    heures: "Quand vérifier ou refaire prend des heures et que s'arrêter paraît impossible, un exercice seul ne suffit pas toujours. Un·e médecin ou un·e psychologue peut t'aider, et il existe des accompagnements pour ça. Si tu essaies ici, commence par une toute petite tâche."
+  };
+  const AB_GAINS = [["fier", "De la fierté"], ["qualite", "Un travail soigné"], ["critique", "Moins de critiques"], ["controle", "L'impression de maîtriser"], ["calme", "Un soulagement, sur le moment"]];
+  const AB_COSTS = [["temps", "Du temps"], ["sommeil", "Du sommeil"], ["plaisir", "Du plaisir"], ["liens", "Du temps avec les autres"], ["fatigue", "De la fatigue"], ["tension", "Du stress"], ["retard", "Du retard, ou ne pas commencer"], ["estime", "De la confiance en moi"]];
+  const AB_STOPS = ["Après une seule relecture", "Au bout de 30 minutes", "À 18 heures, où que j'en sois", "Dès que l'essentiel est fait"];
+  const AB_DONE = [["oui", "Je me suis arrêté·e là"], ["non", "J'ai continué"]];
+  const AB_DONE_NOTE = { non: "Ce n'est pas un échec\u00a0: t'arrêter s'apprend. Tu peux réessayer avec une tâche plus petite, ou un point d'arrêt un peu plus loin." };
+  const AB_CAME = [["non", "Non"], ["partie", "En partie"], ["oui", "Oui"], ["sais", "Je ne sais pas encore"]];
+  const AB_CAME_NOTE = {
+    non: "Une seule fois ne prouve pas tout, mais c'est une vraie information. Garde-la pour la prochaine fois.",
+    partie: "Regarde ce qui est vraiment arrivé, et si c'était aussi grave que prévu.",
+    oui: "Ça arrive, et ça a pu être désagréable. Regarde si tu as pu y faire face, ce que ça t'a coûté, et ce que tu as gagné en t'arrêtant. Tu peux déplacer un peu ton point d'arrêt, sans revenir à «\u00a0impeccable\u00a0»."
+  };
+  const AB_FOOD = /\b(?:calories?|maigrir|mincir|amaigri\w*|(?:me|m'etre|suis|fais|fait) (?:faire |fait )?vomir|jeun(?:e|er) (?:toute|pour|plusieurs|encore)|(?:perdre|prendre|pris|perdu) (?:du|de|trop de) poids|mon poids|(?:me|m'etre) (?:peser?|pesee?)|ce que je mange|sauter? (?:un|des|les|mes) repas)\b/;
+  const AB_DANGER = /\b(?:medicaments?|posologies?|insuline|perfusions?|seringues?|piqures?|au volant|conduire(?! (?:un|une|des|le|la|les|ce|cet|cette|mon|ma|mes) (?:projet|reunion|entretien|equipe|etude|analyse|enquete|atelier|changement)s?)|echafaudages?|tronconneuse|(?:installation|branchement|tableau) electrique|consignes? de securite)\b/;
+  const AB_CARE = "Ce que tu écris parle peut-être de mourir, de te faire du mal ou de quelqu'un qui t'en fait. Ça mérite bien plus qu'un exercice\u00a0: tu n'as pas à rester seul·e avec ça. Parles-en vite à quelqu'un.";
+  const abOf = (list, k) => { const f = list.find((w) => w[0] === k); return f ? f[1] : ""; };
+  const abKey = (list, k) => abOf(list, String(k)) ? String(k) : "";
+  const abKeys = (list, v) => Array.isArray(v) ? list.map((w) => w[0]).filter((k) => v.includes(k)) : [];
+  const abNames = (list, v) => v.map((k) => abOf(list, k).toLowerCase());
+  const abLvl = (v) => { const n = v === null || v === "" || v === undefined ? NaN : Number(v); return Number.isInteger(n) && n >= 0 && n <= 10 ? n : null; };
+  const abWhatEl = $("ab-what"), abRuleEl = $("ab-rule"), abNeedEl = $("ab-need"), abLetEl = $("ab-let"), abStopEl = $("ab-stop"), abFearEl = $("ab-fear");
+  const abFields = [abWhatEl, abRuleEl, abNeedEl, abLetEl, abStopEl, abFearEl];
+  const abCare = $("ab-care"), abCareText = $("ab-care-text"), abNotesEl = $("ab-notes");
+  const abSave = $("ab-save"), abClear = $("ab-clear"), abTodo = $("ab-todo"), abStatus = $("ab-status");
+  const abPastH = $("ab-past-h"), abSumEl = $("ab-sum"), abMap = $("ab-map"), abList = $("ab-list"), abWhere = $("ab-where"), abMore = $("ab-more");
+  let abItems = new Map();
+  let abServer = new Map();
+  let abMode = "browser", abCol = null;
+  let abStarted = false, abReady = false, abSlow = false, abDown = false, abErr = "";
+  const abHold = new Map();
+  let abQueue = Promise.resolve();
+  let abDirty = false, abClearTimer = null, abDraftTimer = null, abFocus = "";
+  let abKind = "", abChecks = [], abGains = [], abCosts = [], abBefore = null, abAll = false;
+  let abEdit = "";               // id of the sheet being changed, "" for a new one
+  const abOpen = new Set();
+  let abAfters = {};             // what happened, being written under a kept sheet: id -> text
+  const abOldest = () => [...abItems.values()].sort((a, b) => a.at - b.at);
+  const abNewest = () => [...abItems.values()].sort((a, b) => b.at - a.at);
+  const abOff = () => !abReady || abDown;
+  const abEditing = () => !!abEdit && abItems.has(abEdit);
+  function cleanAb(raw, id) {
+    if (!raw || typeof raw !== "object") return null;
+    const rid = String(id || raw.id || "");
+    if (!rid) return null;
+    const what = ptText(raw.what, AB_LINE), stop = goLine(raw.stop).slice(0, AB_STOP);
+    if (!what || !stop) return null;
+    const done = abKey(AB_DONE, raw.done), fear = ptText(raw.fear, AB_LINE);
+    return {
+      id: rid, at: Number(raw.at) > 0 ? Number(raw.at) : Date.now(),
+      what: what, kind: abKey(AB_KINDS, raw.kind), rule: ptText(raw.rule, AB_LINE), checks: abKeys(AB_CHECKS, raw.checks).filter((k) => k === "heures"),
+      gains: abKeys(AB_GAINS, raw.gains), costs: abKeys(AB_COSTS, raw.costs),
+      need: ptText(raw.need, AB_LINE), let: ptText(raw.let, AB_LINE), stop: stop, fear: fear, before: abLvl(raw.before),
+      /* the fear is only put to the test when the stop was kept */
+      done: done, came: done === "oui" && fear ? abKey(AB_CAME, raw.came) : "", after: done === "oui" ? abLvl(raw.after) : null,
+      note: done ? ptText(raw.note, AB_NOTE) : ""
+    };
+  }
+  function persistAb() {
+    try { localStorage.setItem(AB_KEY, JSON.stringify(abOldest())); } catch (e) { /* kept in memory only */ }
+  }
+  function useBrowserAb() {
+    abMode = "browser";
+    abCol = null;
+    abHold.clear();
+    const map = new Map();
+    try {
+      const raw = JSON.parse(localStorage.getItem(AB_KEY) || "[]");
+      if (Array.isArray(raw)) for (const r of raw) { const x = cleanAb(r); if (x) map.set(x.id, x); }
+    } catch (e) { /* starts empty */ }
+    abItems = map;
+    onAb();
+  }
+  function onAb() {
+    abReady = true;
+    renderAssez();
+    syncData();
+  }
+  async function startAssez() {
+    if (abStarted) return;
+    abStarted = true;
+    renderAssez();
+    const [db, user] = await Promise.all([useCap("db"), useCap("user")]);
+    let uid = null;
+    if (db && user) { try { uid = await user.id(); } catch (e) { uid = null; } }
+    if (!db || !uid) { useBrowserAb(); return; }
+    try { abCol = db.doc("data/users/" + uid + "/suivi").collection("assezbien"); }
+    catch (e) { useBrowserAb(); return; }
+    abMode = "account";
+    const slow = setTimeout(() => { abSlow = true; renderAssez(); }, 10000);
+    abCol.orderBy("at", "desc").limit(AB_MAX + 1).onSnapshot((snap) => {
+      const map = new Map();
+      for (const d of snap.docs) { const x = cleanAb(d.data(), d.id); if (x) map.set(x.id, x); }
+      abServer = new Map(map);
+      for (const [id, hd] of abHold) { if (hd.v) map.set(id, hd.v); else map.delete(id); }
+      abItems = map;
+      if (!snap.metadata.fromCache) { clearTimeout(slow); abSlow = false; }
+      onAb();
+    }, () => {
+      clearTimeout(slow);
+      abSlow = false;
+      if (abReady) { abDown = true; renderAssez(); }
+      else useBrowserAb();
+    });
+  }
+  function writeAb(id, next) {
+    if (next) abItems.set(id, next); else abItems.delete(id);
+    abErr = "";
+    if (abMode !== "account") { persistAb(); onAb(); return; }
+    const hd = abHold.get(id) || { v: null, n: 0 };
+    hd.v = next;
+    hd.n++;
+    abHold.set(id, hd);
+    const col = abCol;
+    abQueue = abQueue.then(() => retryOnce(() => next ? col.doc(id).set(next) : col.doc(id).delete())).then(() => {
+      if (next) abServer.set(id, next); else abServer.delete(id);
+      if (--hd.n === 0) abHold.delete(id);
+    }, (e) => {
+      abErr = pvError(e);
+      if (--hd.n === 0) {
+        abHold.delete(id);
+        const back = abServer.get(id);
+        if (back) abItems.set(id, back); else abItems.delete(id);
+      }
+      onAb();
+    });
+    onAb();
+  }
+
+  /* ---- the form ---- */
+  const abOne = (list, el, get, set) => list.map(([k, l]) => {
+    const c = wsBtn(l, "chip", () => { set(get() === k ? "" : k); abChanged(); });
+    el.append(c);
+    return c;
+  });
+  const abMany = (list, el, get, set) => list.map(([k, l]) => {
+    const c = wsBtn(l, "chip", () => { set(get().includes(k) ? get().filter((o) => o !== k) : [...get(), k]); abChanged(); });
+    el.append(c);
+    return c;
+  });
+  const abKindChips = abOne(AB_KINDS, $("ab-kind"), () => abKind, (v) => { abKind = v; });
+  const abCheckChips = abMany(AB_CHECKS, $("ab-chk"), () => abChecks, (v) => { abChecks = v; });
+  const abGainChips = abMany(AB_GAINS, $("ab-gain"), () => abGains, (v) => { abGains = v; });
+  const abCostChips = abMany(AB_COSTS, $("ab-cost"), () => abCosts, (v) => { abCosts = v; });
+  const abBeforeChips = aoScale($("ab-before"), "Malaise", (n) => { abBefore = abBefore === n ? null : n; abChanged(); });
+  /* an idea never replaces words already written */
+  const abStopChips = AB_STOPS.map((l) => {
+    const c = wsBtn(l, "chip", () => {
+      const cur = goLine(abStopEl.value);
+      if (cur && !AB_STOPS.includes(cur)) {
+        abSay("Tu as déjà écrit ton point d'arrêt\u00a0: efface-le si tu veux choisir une idée.");
+        return;
+      }
+      abStopEl.value = cur === l ? "" : l;
+      abChanged();
+    });
+    $("ab-stops").append(c);
+    return c;
+  });
+  for (const el of abFields) el.addEventListener("input", () => abChanged());
+  function abPaint() {
+    const off = abOff();
+    for (const c of [...abFields, ...abKindChips, ...abCheckChips, ...abGainChips, ...abCostChips, ...abBeforeChips, ...abStopChips]) c.disabled = off;
+    abKindChips.forEach((c, i) => c.setAttribute("aria-pressed", String(abKind === AB_KINDS[i][0])));
+    abCheckChips.forEach((c, i) => c.setAttribute("aria-pressed", String(abChecks.includes(AB_CHECKS[i][0]))));
+    abGainChips.forEach((c, i) => c.setAttribute("aria-pressed", String(abGains.includes(AB_GAINS[i][0]))));
+    abCostChips.forEach((c, i) => c.setAttribute("aria-pressed", String(abCosts.includes(AB_COSTS[i][0]))));
+    abBeforeChips.forEach((c, i) => c.setAttribute("aria-pressed", String(abBefore === i)));
+    abStopChips.forEach((c, i) => c.setAttribute("aria-pressed", String(goLine(abStopEl.value) === AB_STOPS[i])));
+  }
+  /* ---- the draft, kept in this browser ---- */
+  function abDraft() {
+    return { edit: abEdit, what: abWhatEl.value, kind: abKind, rule: abRuleEl.value, checks: abChecks, gains: abGains, costs: abCosts, need: abNeedEl.value, let: abLetEl.value, stop: abStopEl.value, fear: abFearEl.value, before: abBefore };
+  }
+  const abTyped = () => !!(abKind || abChecks.length || abGains.length || abCosts.length || abBefore !== null || abFields.some((el) => el.value.trim()));
+  function abKeepDraft() {
+    clearTimeout(abDraftTimer);
+    abDraftTimer = setTimeout(() => {
+      try {
+        if (abTyped()) localStorage.setItem(AB_DRAFT_KEY, JSON.stringify(abDraft()));
+        else localStorage.removeItem(AB_DRAFT_KEY);
+      } catch (e) { /* the draft stays on screen only */ }
+    }, 300);
+  }
+  function abDropDraft() {
+    clearTimeout(abDraftTimer);
+    try { localStorage.removeItem(AB_DRAFT_KEY); } catch (e) { /* nothing kept */ }
+  }
+  /* what happened, not kept yet: no text means nothing left to keep */
+  function abKeepAfter(id, text) {
+    if (text === null) delete abAfters[id]; else abAfters[id] = text;
+    try {
+      if (Object.keys(abAfters).length) localStorage.setItem(AB_AFTER_KEY, JSON.stringify(abAfters));
+      else localStorage.removeItem(AB_AFTER_KEY);
+    } catch (e) { /* on screen only */ }
+  }
+  function abPut(d) {
+    abEdit = String(d.edit || "");
+    abWhatEl.value = String(d.what || "").slice(0, AB_LINE);
+    abKind = abKey(AB_KINDS, d.kind);
+    abRuleEl.value = String(d.rule || "").slice(0, AB_LINE);
+    abChecks = abKeys(AB_CHECKS, d.checks);
+    abGains = abKeys(AB_GAINS, d.gains);
+    abCosts = abKeys(AB_COSTS, d.costs);
+    abNeedEl.value = String(d.need || "").slice(0, AB_LINE);
+    abLetEl.value = String(d.let || "").slice(0, AB_LINE);
+    abStopEl.value = String(d.stop || "").slice(0, AB_STOP);
+    abFearEl.value = String(d.fear || "").slice(0, AB_LINE);
+    abBefore = abLvl(d.before);
+    abPaint();
+  }
+  function abLoadDraft() {
+    let d = null, n = null;
+    try { d = JSON.parse(localStorage.getItem(AB_DRAFT_KEY) || "null"); } catch (e) { d = null; }
+    try { n = JSON.parse(localStorage.getItem(AB_AFTER_KEY) || "null"); } catch (e) { n = null; }
+    abAfters = {};
+    if (n && typeof n === "object") for (const k of Object.keys(n)) abAfters[k] = String(n[k] || "").slice(0, AB_NOTE);
+    abPut(d && typeof d === "object" ? d : {});
+    abDirty = abTyped();
+  }
+  function abChanged() {
+    abDirty = true;
+    abStatus.textContent = "";
+    abPaint();
+    abKeepDraft();
+    abSync();
+  }
+  const abIsFull = () => abItems.size >= AB_MAX && !abEditing();
+  function abAdvice() {
+    const t = flatText(abFields.map((el) => el.value).join(" . ")).replace(/\s+/g, " "), out = [];
+    for (const [k] of AB_CHECKS) if (abChecks.includes(k)) out.push(AB_CHECK_NOTE[k]);
+    if (!abChecks.includes("danger") && AB_DANGER.test(t)) out.push("Si une erreur dans cette tâche peut blesser quelqu'un, garde toutes les vérifications prévues et coche la première case\u00a0: cet exercice n'est pas fait pour ça.");
+    if (!abChecks.includes("corps") && AB_FOOD.test(t)) out.push("Si cette exigence porte sur ta nourriture ou ton poids, coche la deuxième case\u00a0: mieux vaut en parler à un·e professionnel·le que de t'exercer seul·e.");
+    return out;
+  }
+  function abSync() {
+    const off = abOff();
+    const bad = abFields.filter((el) => el.value.trim() && lnCrisis(el.value)), stop = !!bad.length;
+    const halt = abChecks.includes("danger") || abChecks.includes("corps");
+    abCare.hidden = !stop;
+    const say = stop ? AB_CARE : "";
+    if (abCareText.textContent !== say) abCareText.textContent = say;
+    const adv = stop ? [] : abAdvice();
+    if (abNotesEl.dataset.said !== adv.join("|")) {
+      abNotesEl.dataset.said = adv.join("|");
+      abNotesEl.replaceChildren(...adv.map((t) => wsEl("p", "ws-when ab-note", t)));
+    }
+    /* a field holding the words stays on screen, so that they can be changed */
+    for (const el of abFields) $(el.id + "-f").hidden = stop && !bad.includes(el);
+    for (const id of ["ab-kind-f", "ab-chk-f", "ab-stops", "ab-before-f"]) $(id).hidden = stop;
+    $("ab-s1").hidden = stop && !bad.some((el) => el === abWhatEl || el === abRuleEl);
+    $("ab-s2").hidden = stop || halt;
+    $("ab-s3").hidden = stop ? !bad.some((el) => el === abNeedEl || el === abLetEl || el === abStopEl) : halt;
+    $("ab-s4").hidden = stop ? !bad.includes(abFearEl) : halt;
+    const ok = !!abWhatEl.value.trim() && !!goLine(abStopEl.value);
+    abSave.disabled = off || stop || halt || !ok || abIsFull();
+    abSave.textContent = abEditing() ? "Garder les changements" : "Garder cette fiche";
+    const confirming = abClear.classList.contains("confirming");
+    abClear.disabled = !abTyped() && !abEditing() && !confirming;
+    if (!confirming) abClear.textContent = abEditing() ? "Annuler les changements" : "Tout effacer";
+    abTodo.hidden = off || stop || halt || !abDirty || !abTyped() || ok || abIsFull();
+    const miss = [];
+    if (!abWhatEl.value.trim()) miss.push("écrire la tâche");
+    if (!goLine(abStopEl.value)) miss.push("choisir quand tu t'arrêtes");
+    abTodo.textContent = abTodo.hidden ? "" : "Pour garder cette fiche, il te reste à " + miss.join(" et à ") + ".";
+  }
+  function abResetForm() {
+    abPut({});
+    abDirty = false;
+    abSync();
+  }
+  function abClearIdle() {
+    clearTimeout(abClearTimer);
+    abClear.classList.remove("confirming");
+  }
+  abClear.addEventListener("click", () => {
+    if (!abClear.classList.contains("confirming")) {
+      abClear.classList.add("confirming");
+      abClear.textContent = "Confirmer\u00a0?";
+      abClearTimer = setTimeout(() => { abClearIdle(); abSync(); }, 4000);
+      return;
+    }
+    const was = abEditing();
+    abClearIdle();
+    abResetForm();
+    abDropDraft();
+    abSay(was ? "Les changements sont annulés\u00a0: la fiche reste comme avant." : "C'est effacé, brouillon compris.");
+    abWhatEl.focus();
+  });
+  abSave.addEventListener("click", () => {
+    if (abSave.disabled) return;
+    const now = Date.now();
+    const old = abEditing() ? abItems.get(abEdit) : null;
+    const id = old ? old.id : "b" + now.toString(36) + Math.random().toString(36).slice(2, 6);
+    const item = cleanAb(Object.assign(abDraft(), old ? { at: old.at, done: old.done, came: old.came, after: old.after, note: old.note } : { at: now }), id);
+    if (!item) return;
+    abClearIdle();
+    abResetForm();
+    abDropDraft();
+    if (!old) abOpen.add(id);
+    writeAb(id, item);
+    if (old) { abSay("Les changements sont gardés."); return; }
+    setDone("ex", true);
+    logExercise("Assez bien");
+    abSay("C'est gardé. Fais ta tâche, arrête-toi où tu l'as décidé, puis reviens noter ce qui s'est passé.");
+  });
+  const abToChat = () => {
+    setView("chat");
+    if (!locked) {
+      box.value = "Ça ne va pas du tout en ce moment, et j'ai besoin d'en parler avec toi.";
+      grow();
+      box.focus();
+    }
+  };
+  $("ab-help").addEventListener("click", () => openHelp());
+  $("ab-talk").addEventListener("click", abToChat);
+  abMore.addEventListener("click", () => {
+    abAll = true;
+    renderAssez();
+    abPastH.focus();
+  });
+  /* ---- the sheets kept: the fear set against what happened, then read, note, change, remove ---- */
+  function abSay(msg) {
+    abStatus.textContent = "";
+    setTimeout(() => { abStatus.textContent = msg; }, 50);
+  }
+  function abLearned() {
+    const list = abOldest(), out = [];
+    const known = list.filter((x) => x.came && x.came !== "sais"), n = (k) => known.filter((x) => x.came === k).length;
+    if (known.length > 1) out.push(peLine("Ce que tu craignais est arrivé\u00a0: ", n("oui") + " fois sur " + known.length + (n("partie") ? ", et en partie " + n("partie") + " fois" : "")));
+    const both = list.filter((x) => x.before !== null && x.after !== null);
+    if (both.length > 1) out.push(peLine("Ton malaise a baissé après t'être arrêté·e\u00a0: ", both.filter((x) => x.after < x.before).length + " fois sur " + both.length));
+    const costs = AB_COSTS.map(([k, l]) => [l, list.filter((x) => x.costs.includes(k)).length]).filter((e) => e[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 3).map((e) => e[0].toLowerCase() + " (" + e[1] + " fois)").join(", ");
+    if (costs) out.push(peLine("Ce que l'exigence te coûte le plus souvent\u00a0: ", costs));
+    return out;
+  }
+  function abSetAfter(x, key, v) {
+    const n = Object.assign({}, abItems.get(x.id) || x);
+    n[key] = v;
+    writeAb(x.id, cleanAb(n, x.id));
+    abSay("C'est noté.");
+  }
+  function abPickRow(x, key, label, list) {
+    const f = wsEl("div", "field"), g = wsEl("div", "chips" + (key === "after" ? " sv-scale" : ""));
+    g.setAttribute("role", "group");
+    g.setAttribute("aria-label", label);
+    for (const [k, l] of list) {
+      const c = wsBtn(l, "chip", () => {
+        abFocus = '[data-ab="' + x.id + '"] [data-k="' + key + "-" + k + '"]';
+        abSetAfter(x, key, x[key] === k ? (key === "after" ? null : "") : k);
+      });
+      c.dataset.k = key + "-" + k;
+      c.setAttribute("aria-pressed", String(x[key] === k));
+      if (key === "after") c.setAttribute("aria-label", "Malaise après\u00a0: " + l + " sur 10");
+      c.disabled = abDown;
+      g.append(c);
+    }
+    f.append(wsEl("span", "label", label), g);
+    return f;
+  }
+  function abNoteRow(x, others) {
+    const wrap = wsEl("div"), f = wsEl("div", "field");
+    const lab = wsEl("label", "label", "Ce qui s'est vraiment passé "), ta = wsEl("textarea");
+    lab.append(wsEl("span", "opt", "(si tu veux)"));
+    ta.id = "ab-note-" + x.id;
+    lab.htmlFor = ta.id;
+    ta.rows = 2;
+    ta.maxLength = AB_NOTE;
+    ta.dataset.k = "note";
+    ta.disabled = abDown;
+    ta.value = x.id in abAfters ? abAfters[x.id] : x.note;
+    const keep = wsBtn("Garder ce texte", "btn", () => {
+      const text = ta.value;
+      if (keep.disabled || lnCrisis(text)) return;
+      abKeepAfter(x.id, null);
+      abFocus = '[data-ab="' + x.id + '"] [data-k="note"]';
+      abSetAfter(x, "note", text);
+    });
+    const acts = wsEl("div", "mood-actions"), care = wsEl("div", "care"), go = wsEl("div", "care-actions");
+    go.append(wsBtn("Aide urgente", "btn alert", () => openHelp()), wsBtn("En parler avec Havre", "btn", abToChat));
+    care.append(wsEl("p", null, AB_CARE), go);
+    acts.append(keep);
+    const sync = () => {
+      const bad = !!ta.value.trim() && lnCrisis(ta.value), same = ptText(ta.value, AB_NOTE) === x.note;
+      care.hidden = !bad;
+      acts.hidden = same;
+      keep.disabled = bad || same || abDown;
+      for (const el of others) el.hidden = bad;
+    };
+    ta.addEventListener("input", () => {
+      abKeepAfter(x.id, ptText(ta.value, AB_NOTE) === x.note ? null : ta.value);
+      sync();
+    });
+    f.append(lab, ta);
+    wrap.append(f, care, acts);
+    sync();
+    return wrap;
+  }
+  function abChange(x) {
+    if (abTyped() && abEdit !== x.id) {
+      abSay("Une autre fiche est en cours\u00a0: garde-la ou efface-la d'abord.");
+      abSave.scrollIntoView({ block: "center" });
+      (abSave.disabled ? abClear : abSave).focus();
+      return;
+    }
+    if (abEdit !== x.id) {
+      abPut(Object.assign({}, x, { edit: x.id }));
+      abDirty = false;
+      abKeepDraft();
+      abSync();
+    }
+    abSay("Tu peux changer la fiche, puis choisir «\u00a0Garder les changements\u00a0».");
+    abWhatEl.focus();
+  }
+  function abRow(x) {
+    const row = wsEl("article", "jr-page");
+    row.dataset.ab = x.id;
+    const det = wsEl("details");
+    det.open = abOpen.has(x.id);
+    det.addEventListener("toggle", () => { if (det.open) abOpen.add(x.id); else abOpen.delete(x.id); });
+    const sum = wsEl("summary", null, dpShort(goLine(x.what), 60));
+    sum.append(wsEl("span", null, " · " + peDay(x.at) + (x.done ? " · " + abOf(AB_DONE, x.done).toLowerCase() : "")));
+    det.append(sum);
+    const body = wsEl("div", "dp-body");
+    body.append(peLine("La tâche\u00a0: ", x.what, "ab-long"));
+    if (x.kind) body.append(peLine("Elle concerne\u00a0: ", abOf(AB_KINDS, x.kind).toLowerCase()));
+    if (x.rule) body.append(peLine("Ma règle\u00a0: ", x.rule, "ab-long"));
+    if (x.gains.length) body.append(peLine("Elle m'apporte\u00a0: ", abNames(AB_GAINS, x.gains).join(", ")));
+    if (x.costs.length) body.append(peLine("Elle me coûte\u00a0: ", abNames(AB_COSTS, x.costs).join(", ")));
+    if (x.need) body.append(peLine("Vraiment nécessaire\u00a0: ", x.need, "ab-long"));
+    if (x.let) body.append(peLine("Je laisse imparfait\u00a0: ", x.let, "ab-long"));
+    body.append(peLine("Je m'arrête\u00a0: ", x.stop));
+    if (x.fear) body.append(peLine("Ce que je crains\u00a0: ", x.fear, "ab-long"));
+    if (x.before !== null) body.append(peLine("Malaise avant\u00a0: ", x.before + " sur 10"));
+    if (x.checks.length) body.append(wsEl("p", "ws-when ab-note", AB_CHECK_NOTE.heures));
+    body.append(wsEl("h4", "ab-after", "Après, quand tu veux"));
+    const parts = [], add = (el) => { parts.push(el); body.append(el); };
+    const note = (t) => { if (t) add(wsEl("p", "ws-when ab-note", t)); };
+    add(abPickRow(x, "done", "Mon point d'arrêt", AB_DONE));
+    note(AB_DONE_NOTE[x.done]);
+    if (x.done === "oui") {
+      if (x.fear) {
+        add(abPickRow(x, "came", "Ce que je craignais est arrivé", AB_CAME));
+        note(AB_CAME_NOTE[x.came]);
+      }
+      add(abPickRow(x, "after", "Mon malaise après, de 0 à 10", Array.from({ length: 11 }, (_, i) => [i, String(i)])));
+      if (x.before !== null && x.after !== null) note(x.after < x.before ? "Ton malaise est passé de " + x.before + " à " + x.after + "." : "Ton malaise n'a pas baissé cette fois, et c'est fréquent au début. Il redescend souvent plus tard, ou après plusieurs essais.");
+    }
+    if (x.done) body.append(abNoteRow(x, parts));
+    const acts = wsEl("div", "jr-acts");
+    if (!abDown) {
+      acts.append(wsBtn("Modifier", "btn", () => abChange(x)));
+      acts.append(peDelBtn(() => {
+        abOpen.delete(x.id);
+        abKeepAfter(x.id, null);
+        if (abEdit === x.id) { abClearIdle(); abResetForm(); abDropDraft(); }
+        writeAb(x.id, null);
+        abSay("La fiche est supprimée.");
+        (abItems.size ? abPastH : $("ab-title")).focus();
+      }));
+    }
+    body.append(acts);
+    det.append(body);
+    row.append(det);
+    return row;
+  }
+  function renderAssez() {
+    abPaint();
+    abSync();
+    const list = abNewest(), kept = list.filter((x) => x.done === "oui").length;
+    abPastH.hidden = !list.length;
+    abSumEl.hidden = !list.length;
+    abSumEl.textContent = list.length ? "Tu as préparé " + plural(list.length, "fiche", "fiches") + (kept ? ", et tu t'es arrêté·e où tu l'avais décidé " + kept + " fois" : "") + "." : "";
+    const learned = abLearned();
+    abMap.hidden = !learned.length;
+    abMap.replaceChildren(...learned);
+    abList.hidden = !list.length;
+    /* someone writing under a sheet keeps their place when the list is drawn again */
+    const at = document.activeElement, was = at && at.dataset && at.dataset.k === "note" && abList.contains(at) ? [at.id, at.selectionStart, at.selectionEnd] : null;
+    const shown = abAll ? list : list.slice(0, AB_SHOW);
+    abList.replaceChildren(...shown.map(abRow));
+    abMore.hidden = shown.length >= list.length;
+    abMore.textContent = "Voir les plus anciennes (" + (list.length - shown.length) + ")";
+    if (abFocus) {
+      const el = abList.querySelector(abFocus);
+      abFocus = "";
+      if (el) el.focus();
+    } else if (was) {
+      const el = $(was[0]);
+      if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(was[1], was[2]); }
+    }
+    if (abIsFull() && abReady) abStatus.textContent = "Tu as gardé " + AB_MAX + " fiches\u00a0: supprimes-en quelques-unes pour en ajouter d'autres.";
+    if (abErr) abStatus.textContent = abErr;
+    const ai = " L'IA de Havre ne les lit pas. Une fiche pas encore gardée reste en brouillon dans ce navigateur.";
+    if (abDown) abWhere.textContent = "Tes fiches ne sont plus joignables pour le moment. Recharge la page plus tard.";
+    else if (abSlow) abWhere.textContent = "Tes fiches ne sont pas encore joignables. Elles s'afficheront dès que la connexion revient.";
+    else if (!abReady) abWhere.textContent = "Ouverture de tes fiches…";
+    else if (abMode === "account") abWhere.textContent = "Tes fiches sont enregistrées dans ton espace privé sur cette page\u00a0: les autres personnes qui l'ouvrent ne peuvent pas les lire." + ai;
+    else abWhere.textContent = "Tes fiches sont enregistrées dans ce navigateur uniquement." + ai;
+  }
+  abLoadDraft();
+  abSync();
+
   /* ---------- surfing an urge: name it, watch it rise and fall in the body without obeying it, note where it ends ---------- */
   const SV_KEY = "havre.vagues.v1", SV_DRAFT_KEY = "havre.vagues.brouillon.v1";
   const SV_MAX = 300, SV_SHOW = 30, SV_OWN = 120, SV_TRIG = 160, SV_NEXT = 160;
@@ -27587,6 +28211,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
     { id: "liens", label: "Mes liens", ready: () => lnReady, count: () => lnItems.size, unit: ["personne", "personnes"], max: 200 },
     { id: "energies", label: "Doser mon énergie", ready: () => egReady, count: () => egItems.size, unit: ["journée", "journées"], max: 300 },
     { id: "limites", label: "Poser mes limites", ready: () => lmReady, count: () => lmItems.size, unit: ["limite", "limites"], max: 200 },
+    { id: "assezbien", label: "Assez bien", ready: () => abReady, count: () => abItems.size, unit: ["fiche", "fiches"], max: 200 },
     { id: "cauchemars", label: "Réécrire un cauchemar", ready: () => nmReady, count: () => nmItems.size, unit: ["cauchemar réécrit", "cauchemars réécrits"] },
     { id: "attention", label: "Entraînement de l'attention", ready: () => atReady, count: () => atItems.size, unit: ["séance", "séances"] },
     { id: "critique", label: "Mon critique intérieur", ready: () => ciReady, count: () => ciItems.size, unit: ["réponse", "réponses"] },
@@ -27949,6 +28574,26 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
           if (x.how) out.push("Elle a été : " + lmOf(LM_HOW, x.how).toLowerCase());
           if (x.guilt) out.push("La culpabilité : " + lmOf(LM_GUILT, x.guilt).toLowerCase());
         }
+      } else if (part.id === "assezbien") {
+        head(title);
+        for (const x of abOldest()) {
+          out.push("", "[ " + dtWhen(x.at) + " ]");
+          out.push("La tâche : " + x.what);
+          if (x.kind) out.push("Elle concerne : " + abOf(AB_KINDS, x.kind).toLowerCase());
+          if (x.rule) out.push("Ma règle : " + x.rule);
+          if (x.checks.length) out.push("J'y passe des heures, à vérifier ou à refaire : oui");
+          if (x.gains.length) out.push("Elle m'apporte : " + abNames(AB_GAINS, x.gains).join(", "));
+          if (x.costs.length) out.push("Elle me coûte : " + abNames(AB_COSTS, x.costs).join(", "));
+          if (x.need) out.push("Vraiment nécessaire : " + x.need);
+          if (x.let) out.push("Je laisse imparfait : " + x.let);
+          out.push("Je m'arrête : " + x.stop);
+          if (x.fear) out.push("Ce que je crains : " + x.fear);
+          if (x.before !== null) out.push("Malaise avant : " + x.before + " sur 10");
+          if (x.done) out.push("Après : " + abOf(AB_DONE, x.done).toLowerCase());
+          if (x.came) out.push("Ce que je craignais est arrivé : " + abOf(AB_CAME, x.came).toLowerCase());
+          if (x.after !== null) out.push("Malaise après : " + x.after + " sur 10");
+          if (x.note) out.push("Ce qui s'est vraiment passé : " + x.note);
+        }
       } else if (part.id === "vagues") {
         head(title);
         for (const x of svOldest()) {
@@ -28182,6 +28827,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
     if (has("liens")) o.liens = lnOldest().map((x) => ({ le: dtIso(x.at), personne: x.who, c_est: x.kind ? lnOf(LN_KINDS, x.kind).toLowerCase() : null, ce_qu_elle_m_apporte: x.brings.map((k) => lnOf(LN_BRINGS, k).toLowerCase()), avec_mes_mots: x.like || null, apres_l_avoir_vue: x.feel ? lnOf(LN_FEELS, x.feel).toLowerCase() : null, en_ce_moment: x.near ? lnOf(LN_NEAR, x.near).toLowerCase() : null, petit_geste: x.act ? { geste: x.act, fait: x.done } : null, message: x.msg || null }));
     if (has("energies")) o.energies = egOldest().map((x) => ({ le: dtIso(x.at), mon_energie: egOf(EG_LEVELS, x.level).toLowerCase(), activites: x.acts.map((a) => ({ activite: a.t, elle: egOf(EG_COSTS, a.cost).toLowerCase(), mon_choix: a.cost === "recharge" ? null : egOf(EG_ADJ, a.adj).toLowerCase(), en_vrai: a.real ? egOf(egRealList(a), a.real).toLowerCase() : null })), ma_pause: x.pause || null, le_soir: x.eve ? egOf(EG_EVE, x.eve).toLowerCase() : null }));
     if (has("limites")) o.limites = lmOldest().map((x) => ({ le: dtIso(x.at), situation: x.what, avec: x.who || null, lien: x.kind ? lmOf(LN_KINDS, x.kind).toLowerCase() : null, il_s_agit_de: x.sit ? lmOf(LM_SITS, x.sit).toLowerCase() : null, ce_que_ca_me_fait: x.feels.map((k) => lmOf(LM_FEELS, k).toLowerCase()), je_n_accepte_pas: x.no, j_accepte: x.ok || null, a_discuter: x.nego || null, ma_phrase: x.say || null, si_on_insiste: x.rep || null, apres: x.said ? lmOf(LM_SAID, x.said).toLowerCase() : null, elle_a_ete: x.how ? lmOf(LM_HOW, x.how).toLowerCase() : null, culpabilite: x.guilt ? lmOf(LM_GUILT, x.guilt).toLowerCase() : null }));
+    if (has("assezbien")) o.assez_bien = abOldest().map((x) => ({ le: dtIso(x.at), tache: x.what, elle_concerne: x.kind ? abOf(AB_KINDS, x.kind).toLowerCase() : null, ma_regle: x.rule || null, des_heures: x.checks.length > 0, elle_m_apporte: abNames(AB_GAINS, x.gains), elle_me_coute: abNames(AB_COSTS, x.costs), necessaire: x.need || null, je_laisse_imparfait: x.let || null, je_m_arrete: x.stop, ce_que_je_crains: x.fear || null, malaise_avant: x.before, apres: x.done ? abOf(AB_DONE, x.done).toLowerCase() : null, crainte_arrivee: x.came ? abOf(AB_CAME, x.came).toLowerCase() : null, malaise_apres: x.after, ce_qui_s_est_passe: x.note || null }));
     if (has("opposes")) o.opposes = aoOldest().map((x) => ({ le: dtIso(x.at), emotion: aoEmoName(x), force_avant: x.before, declencheur: x.trig || null, elle_me_poussait_a: x.urges.map((k) => aoOf(aoUrgeList(x.emo), k)), avec_mes_mots: x.urge || null, colle_aux_faits: x.facts ? aoOf(AO_FACTS, x.facts).toLowerCase() : null, suivre_l_envie_m_aiderait: x.helps ? aoOf(AO_HELPS, x.helps).toLowerCase() : null, geste_oppose: aoOf(aoActList(x.emo), x.act) || null, mon_geste_avec_mes_mots: x.mine || null, quand: x.when ? aoOf(AO_WHEN, x.when).toLowerCase() : null, fait: x.done, force_apres: x.after }));
     if (has("vagues")) o.vagues = svOldest().map((x) => ({ le: dtIso(x.at), envie: (svKindOf(x.kind) || ["", ""])[1], avec_mes_mots: x.own || null, declencheur: x.trigger || null, dans_mon_corps: x.body, force_avant: x.before, force_apres: x.after, vague_guidee: x.guided, ensuite: x.choice ? svChoiceOf(x.choice)[1] : null, pour_la_prochaine_fois: x.next || null }));
     if (has("lieux")) o.lieux = luOldest().map((x) => ({ le: dtIso(x.at), nom: x.name, ce_que_je_vois: x.see, ce_que_j_entends: x.hear || null, les_odeurs: x.smell || null, ce_que_je_touche: x.touch || null, dans_mon_corps: x.feel || null, mon_mot: x.word || null, visites: x.visits, derniere_visite: x.last ? dtIso(x.last) : null }));
@@ -28500,7 +29146,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
       if (db && user) { try { uid = await user.id(); } catch (e) { uid = null; } }
       if (db && uid) {
         const base = db.doc("data/users/" + uid + "/suivi");
-        for (const name of ["humeurs", "sommeil", "exercices", "journal", "gratitude", "lettres", "plan", "objectifs", "ressources", "soucis", "emotions", "epreuves", "chaines", "valeurs", "critique", "attention", "cauchemars", "responsabilite", "signaux", "rendezvous", "bienfaits", "mentalisation", "traversees", "chapitres", "compassion", "problemes", "repousse", "recul", "echelle", "depend", "lieux", "victoires", "vagues", "futurs", "forces", "moments", "opposes", "pensees", "pertes", "liens", "energies", "limites"]) {
+        for (const name of ["humeurs", "sommeil", "exercices", "journal", "gratitude", "lettres", "plan", "objectifs", "ressources", "soucis", "emotions", "epreuves", "chaines", "valeurs", "critique", "attention", "cauchemars", "responsabilite", "signaux", "rendezvous", "bienfaits", "mentalisation", "traversees", "chapitres", "compassion", "problemes", "repousse", "recul", "echelle", "depend", "lieux", "victoires", "vagues", "futurs", "forces", "moments", "opposes", "pensees", "pertes", "liens", "energies", "limites", "assezbien"]) {
           const col = base.collection(name);
           let empty = false;
           for (let round = 0; round < 60 && !empty; round += 1) {
@@ -28745,7 +29391,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
     else if (view === "plan") { startPlan(); renderPlan(); }
     else if (view === "goals") { startGoals(); renderGoals(); startBienfaits(); renderBienfaits(); if (!locked) setDone("goals", true); }
     else if (view === "res") { startResources(); renderResources(); startMood(); startRendezvous(); renderRendezvous(); }
-    else if (view === "ex") { startWorries(); startEmotions(); startTests(); startChains(); startValues(); startCritic(); startAttention(); startNightmares(); startResponsibility(); startSignals(); startMinds(); startTraversees(); startChapitres(); startCompassion(); startProblems(); startRepousse(); startRecul(); startEchelle(); startDepend(); startLieux(); startVictoires(); startVagues(); startFuturs(); startForces(); startMoments(); startOpposes(); startPensees(); startPertes(); startLiens(); startEnergie(); startLimites(); }
+    else if (view === "ex") { startWorries(); startEmotions(); startTests(); startChains(); startValues(); startCritic(); startAttention(); startNightmares(); startResponsibility(); startSignals(); startMinds(); startTraversees(); startChapitres(); startCompassion(); startProblems(); startRepousse(); startRecul(); startEchelle(); startDepend(); startLieux(); startVictoires(); startVagues(); startFuturs(); startForces(); startMoments(); startOpposes(); startPensees(); startPertes(); startLiens(); startEnergie(); startLimites(); startAssez(); }
   }
   tabChat.addEventListener("click", () => setView("chat"));
   tabMood.addEventListener("click", () => setView("mood"));
