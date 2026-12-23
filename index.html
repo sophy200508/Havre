@@ -5105,7 +5105,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
       <p class="rem-note" id="data-status" role="status"></p>
     </div>
 
-    <p class="rem-note" id="data-version">Havre · version 61 (22 décembre 2026)</p>
+    <p class="rem-note" id="data-version">Havre · version 62 (23 décembre 2026)</p>
   </div>
 </dialog>
 
@@ -5149,7 +5149,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
     "La conversation commence ci-dessous."
   ].join("\n");
 
-  const CRISIS = /(suicid|me tuer|me buter|mettre fin a mes jours|en finir|envie de mourir|veux mourir|voudrais mourir|plus envie de vivre|plus la force de vivre|me faire du mal|automutil|scarifi|me pendre|kill myself|want to die|end my life|self.?harm)/;
+  const CRISIS = /(suicid|me tuer|me buter|mettre fin a mes jours|en finir|envie de mourir|veux mourir|voudrais mourir|plus envie de vivre|plus la force de vivre|me faire du mal|automutil|scarifi|me pendre|kill myself|want to die|end my life|self.?harm|want to disappear|\b(?:veux|voudrais|voulais|aimerais|souhaite|souhaiterais|prefere|prefererais|pourrais|pouvais|reve de|pense a|besoin de|mieux de|envie de|envie que de)(?:\s+(?:juste|simplement|seulement|vraiment|tellement|parfois|souvent|tout|completement|definitivement|que|me faire|tout\s+\w+\s+et))*\s+disparr?(?:ai|e)tre\b(?!\s+(?:sous terre|dans un trou|(?:de|des|du|d')\s*(?:la\s+|l'|les\s+|mes\s+|ses\s+|ces\s+|cette\s+|ce\s+)?(?:photos?|videos?|reseaux|facebook|instagram|internet|groupe|liste|ecrans?|contacts)\b))|\bje disparaiss(?:e|ais)\b|\bveux\s+(?:plus|pas)\s+vivre\b(?!\s+(?:avec|chez|ici|dans|en|a|au|ca|cela)\b)|\b(?:veux|voudrais|voulais|aimerais|souhaite|souhaiterais|prefere|prefererais|pourrais|pouvais|reve de|pense a|besoin de|mieux de|envie de|envie que de)(?:\s+(?:juste|simplement|seulement|vraiment|tellement|parfois|souvent|tout|completement|definitivement|que|me faire|tout\s+\w+\s+et))*\s+(?:ne\s+)?(?:plus|pas)\s+(?:exister|etre la|etre de ce monde|me reveiller)\b|\b(?:veux|voudrais|voulais|aimerais|souhaite|souhaiterais|prefere|prefererais|pourrais|pouvais|reve de|pense a|besoin de|mieux de|envie de|envie que de)(?:\s+(?:juste|simplement|seulement|vraiment|tellement|parfois|souvent|tout|completement|definitivement|que|me faire|tout\s+\w+\s+et))*\s+etre morte?\b(?!\s+de\s))/;
 
   const HIDE_CODES = new Set(["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"]);
 
