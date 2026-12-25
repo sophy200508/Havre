@@ -563,6 +563,9 @@ select.rem-input { cursor: pointer; }
 }
 .care p { margin: 0; font-size: 0.94rem; }
 .care-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.txt-care { margin: 10px 0; }
+.tc-mask { display: none !important; }
+.txt-care .btn.alert { background: var(--alert); color: var(--alert-ink); }
 .mood-summary { margin: 0; color: var(--ink-soft); }
 .chart {
   display: flex; align-items: flex-end; gap: 2px; height: 130px;
@@ -5105,7 +5108,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
       <p class="rem-note" id="data-status" role="status"></p>
     </div>
 
-    <p class="rem-note" id="data-version">Havre · version 62 (23 décembre 2026)</p>
+    <p class="rem-note" id="data-version">Havre · version 63 (23 décembre 2026)</p>
   </div>
 </dialog>
 
@@ -29400,6 +29403,98 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
   tabGo.addEventListener("click", () => setView("goals"));
   tabRes.addEventListener("click", () => setView("res"));
 
+  /* ---------- help next to any text field ---------- */
+  /* Safety net for every text field, present or future: when a text speaks of dying and the module shows no help
+     of its own, a help block appears under the field. In an exercise, what follows is masked as long as the text is
+     there; journal, letters, goals and warning signs stay free to write and keep. Nothing is erased or sent. Left out: the chat (it has
+     its own card), searches, dialogs, and the safety plan, whose very purpose is to write about these moments. */
+  const tcBlocks = new Map();
+  const TC_FIELDS = "textarea, input[type=text]";
+  function tcWatched(el) {
+    return el.matches(TC_FIELDS) && el !== box && !el.readOnly && !!el.closest(".stage") && !el.closest("#plan, dialog");
+  }
+  function tcOwnHelp(el) {
+    const sec = el.closest("section");
+    /* a whole page (Journal, Ressources…) is not a module: a help block elsewhere on it says nothing about this field */
+    return !!sec && !sec.classList.contains("stage") && [...sec.querySelectorAll(".care")].some((c) =>
+      !c.classList.contains("txt-care") && !/^(mood|sl|wk)-care$/.test(c.id) && c.getClientRects().length > 0);
+  }
+  function tcMake() {
+    const c = document.createElement("div");
+    c.className = "care txt-care";
+    c.setAttribute("role", "status");
+    const p = document.createElement("p");
+    p.textContent = "Ce que tu écris parle de mourir ou de te faire du mal. Si c'est ce que tu vis en ce moment, tu n'as pas à rester seul·e avec ça.";
+    const acts = document.createElement("div");
+    acts.className = "care-actions";
+    const help = document.createElement("button");
+    help.type = "button";
+    help.className = "btn alert";
+    help.textContent = "Aide urgente";
+    help.addEventListener("click", () => openHelp());
+    const talk = document.createElement("button");
+    talk.type = "button";
+    talk.className = "btn";
+    talk.textContent = "En parler avec Havre";
+    talk.addEventListener("click", () => {
+      setView("chat");
+      if (!locked) {
+        box.value = "Ça ne va pas du tout en ce moment, et j'ai besoin d'en parler avec toi.";
+        grow();
+        box.focus();
+      }
+    });
+    acts.append(help, talk);
+    c.append(p, acts);
+    return c;
+  }
+  function tcSync(el) {
+    const block = tcBlocks.get(el);
+    const show = el.isConnected && el.getClientRects().length > 0 && !!el.value.trim() && CRISIS.test(flatText(el.value)) && !tcOwnHelp(el);
+    if (!show) {
+      if (block) { block.remove(); tcBlocks.delete(el); }
+      return;
+    }
+    if (block && block.isConnected) return;
+    /* below the whole field, never inside a row of controls */
+    let at = el.closest(".field") || el;
+    while (at.parentElement && !at.parentElement.matches("section, .stage")) {
+      const st = getComputedStyle(at.parentElement);
+      if (!(/flex/.test(st.display) && /^row/.test(st.flexDirection)) && !/grid/.test(st.display)) break;
+      at = at.parentElement;
+    }
+    const made = block || tcMake();
+    at.after(made);
+    tcBlocks.set(el, made);
+  }
+  function tcMask() {
+    for (const c of tcBlocks.values()) {
+      const root = c.closest("#exercises") && (c.closest(".ex-part") || c.closest("section:not(.stage):not(#ms)"));
+      if (!root) continue;
+      for (let at = c; at && at !== root; at = at.parentElement) {
+        for (let n = at.nextElementSibling; n; n = n.nextElementSibling) n.classList.add("tc-mask");
+      }
+    }
+  }
+  function tcScan() {
+    for (const n of document.querySelectorAll(".tc-mask")) n.classList.remove("tc-mask");
+    for (const el of [...tcBlocks.keys()]) tcSync(el);
+    for (const el of document.querySelectorAll(".stage textarea, .stage input[type=text]")) if (el.value && tcWatched(el)) tcSync(el);
+    tcMask();
+  }
+  /* drafts, edits and saves change fields without typing: look again shortly after each action */
+  let tcTimers = [];
+  function tcSoon() {
+    tcTimers.forEach(clearTimeout);
+    tcTimers = [0, 700, 3000].map((ms) => setTimeout(tcScan, ms));
+  }
+  document.addEventListener("input", (e) => {
+    if (!(e.target instanceof Element) || !tcWatched(e.target)) return;
+    if (tcBlocks.size || CRISIS.test(flatText(e.target.value))) tcScan();
+  });
+  document.addEventListener("click", tcSoon);
+  document.addEventListener("keyup", (e) => { if (e.key === "Enter") tcSoon(); });
+
   /* ---------- boot ---------- */
   for (const t of turns) {
     if (t.role === "user") addUser(t.content); else addAssistant(t.content);
@@ -29414,6 +29509,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
   let lastView = "chat";
   try { lastView = localStorage.getItem(VIEW_KEY) || "chat"; } catch (e) { /* default view */ }
   if (lastView === "mood" || lastView === "ex" || lastView === "journal" || lastView === "plan" || lastView === "goals" || lastView === "res") setView(lastView);
+  tcSoon();
 })();
 </script>
 
