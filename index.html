@@ -565,6 +565,9 @@ select.rem-input { cursor: pointer; }
 .care-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .txt-care { margin: 10px 0; }
 .tc-mask { display: none !important; }
+.tb-mask { display: none !important; }
+.tb-show[hidden] { display: flex !important; flex-direction: column; gap: 8px; }
+.rc-flow.tb-show[hidden], .ec-flow.tb-show[hidden], .cd-flow.tb-show[hidden] { display: contents !important; }
 .txt-care .btn.alert { background: var(--alert); color: var(--alert-ink); }
 .mood-summary { margin: 0; color: var(--ink-soft); }
 .chart {
@@ -5108,7 +5111,7 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
       <p class="rem-note" id="data-status" role="status"></p>
     </div>
 
-    <p class="rem-note" id="data-version">Havre · version 63 (23 décembre 2026)</p>
+    <p class="rem-note" id="data-version">Havre · version 64 (26 décembre 2026)</p>
   </div>
 </dialog>
 
@@ -29494,6 +29497,89 @@ try { if (localStorage.getItem("havre.verrou.v1")) document.documentElement.clas
   });
   document.addEventListener("click", tcSoon);
   document.addEventListener("keyup", (e) => { if (e.key === "Enter") tcSoon(); });
+
+  /* ---------- back to one's own words when an exercise is masked ---------- */
+  /* These exercises hide their fields while a text speaks of dying. The help block gets a button that shows again
+     only what triggered it: the help stays, the rest stays masked, saving stays blocked, nothing is erased. As soon
+     as the words change, the module itself brings the whole exercise back. */
+  const tbAll = [];
+  function tbSetup(k, says) {
+    const care = $(k + "-care"), flow = $(k + "-flow"), save = $(k + "-save"), sec = care.closest("section");
+    const units = new Set();
+    let open = false;
+    const unitOf = (el) => el.closest(".field, .ec-row, .cd-row, li") || el;
+    const note = document.createElement("p");
+    note.id = k + "-back-note";
+    note.setAttribute("role", "status");
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "btn";
+    back.id = k + "-back";
+    back.textContent = "Revenir à mon texte";
+    care.querySelector(".care-actions").append(back);
+    care.append(note);
+    function hits() {
+      const before = (el) => !care.contains(el) && !!(el.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const fields = [...sec.querySelectorAll(TC_FIELDS)].filter((el) => before(el) && el.value.trim());
+      const found = fields.filter((el) => says(el.value));
+      if (k === "eg") found.push(...[...$("eg-acts").children].filter((li) => says(li.querySelector("strong").textContent)));
+      if (k === "ao" || k === "sv") {
+        found.push(...[...$(k === "ao" ? "ao-urges" : "sv-kind").children].filter((c) =>
+          c.getAttribute("aria-pressed") === "true" && c.textContent === "Me faire du mal"));
+      }
+      /* words split over two fields */
+      return found.length ? found : fields;
+    }
+    function clear() {
+      for (const n of sec.querySelectorAll(".tb-mask, .tb-show")) n.classList.remove("tb-mask", "tb-show");
+    }
+    function paint() {
+      const found = hits();
+      for (const el of found) units.add(unitOf(el));
+      for (const u of units) if (!u.isConnected) units.delete(u);
+      clear();
+      const path = new Set();
+      for (const u of units) {
+        for (let n = u; n && n !== sec; n = n.parentElement) {
+          if (n.hidden) n.classList.add("tb-show");
+          if (n.tagName === "DETAILS") n.open = true;
+          if (n !== u && flow.contains(n)) path.add(n);
+        }
+      }
+      for (const n of path) {
+        for (const c of n.children) if (!path.has(c) && !units.has(c) && c.tagName !== "SUMMARY") c.classList.add("tb-mask");
+      }
+      /* no ready-made ideas next to such words */
+      for (const u of units) if (flow.contains(u)) for (const c of u.querySelectorAll(".chips")) c.classList.add("tb-mask");
+      return found;
+    }
+    function sync() {
+      if (!open) return;
+      if (!care.hidden) { paint(); return; }
+      open = false;
+      units.clear();
+      note.textContent = "";
+      clear();
+      const at = document.activeElement;
+      if (at && flow.contains(at)) at.scrollIntoView({ block: "nearest" });
+    }
+    back.addEventListener("click", () => {
+      open = true;
+      const first = paint()[0];
+      note.textContent = "Rien n'est effacé. L'exercice reviendra en entier si tu changes ce passage.";
+      if (!first) return;
+      const to = first.tagName === "LI" ? first.querySelector("button") : first;
+      to.focus({ preventScroll: true });
+      to.scrollIntoView({ block: "center" });
+    });
+    new MutationObserver(sync).observe(care, { attributes: true, attributeFilter: ["hidden"] });
+    tbAll.push(sync);
+  }
+  for (const k of ["rc", "ec", "cd", "lu", "pv", "mp", "fo", "sa", "ao", "xp", "sv"]) tbSetup(k, (t) => CRISIS.test(flatText(t)));
+  tbSetup("pt", ptCrisis);
+  tbSetup("ln", lnCrisis);
+  tbSetup("eg", lnCrisis);
+  for (const ev of ["input", "click", "change"]) document.addEventListener(ev, () => { for (const f of tbAll) f(); });
 
   /* ---------- boot ---------- */
   for (const t of turns) {
